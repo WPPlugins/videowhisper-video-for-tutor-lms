@@ -1,0 +1,209 @@
+.vwvtl-capture-media-button {
+	align-items: center;
+	display: inline-flex;
+	gap: 4px;
+	margin-inline-start: 6px;
+}
+
+.vwvtl-capture-media-button .dashicons {
+	font-size: 16px;
+	height: 16px;
+	width: 16px;
+}
+
+.vwvtl-capture-quiz-button {
+	align-items: center;
+	display: inline-flex;
+	gap: 4px;
+}
+
+.vwvtl-capture-quiz-button .dashicons {
+	font-size: 16px;
+	height: 16px;
+	width: 16px;
+}
+
+/* Match Tutor's Upload Video affordance without changing its React-owned row. */
+.vwvtl-capture-video-button {
+	align-items: center;
+	display: inline-flex;
+	gap: 7px;
+}
+
+.vwvtl-capture-video-button > svg {
+	flex: 0 0 auto;
+	height: 16px;
+	width: 16px;
+}
+
+.vwvtl-quiz-capture-preview {
+	background: #fff;
+	border: 1px solid #c3c4c7;
+	border-radius: 4px;
+	box-shadow: 0 1px 3px rgba( 0, 0, 0, 0.12 );
+	box-sizing: border-box;
+	color: #1d2327;
+	max-width: min( 420px, calc( 100vw - 24px ) );
+	padding: 8px;
+	width: 100%;
+}
+
+.vwvtl-quiz-capture-preview__media {
+	margin-top: 6px;
+}
+
+.vwvtl-quiz-capture-preview__media audio,
+.vwvtl-quiz-capture-preview__media video,
+.vwvtl-quiz-capture-preview__media img {
+	display: block;
+	max-height: 120px;
+	max-width: 100%;
+}
+
+.vwvtl-quiz-capture-preview__actions {
+	display: flex;
+	gap: 8px;
+	margin-top: 8px;
+}
+
+.vwvtl-tutor-overlay {
+	position: absolute;
+	z-index: 100001;
+}
+
+.vwvtl-tutor-overlay--hover-only {
+	opacity: 0;
+	pointer-events: none;
+	transition: opacity 120ms ease;
+	visibility: hidden;
+}
+
+.vwvtl-tutor-overlay--hover-only.vwvtl-tutor-overlay--visible {
+	opacity: 1;
+	pointer-events: auto;
+	visibility: visible;
+}
+
+/* Keep Tutor's native image-action stack intact while reserving its middle slot. */
+button.vwvtl-tutor-native-remove--with-capture {
+	transform: translateY(40px);
+}
+
+.vwvtl-course-media-status {
+	background: #fff;
+	border-left: 4px solid #00a32a;
+	bottom: 24px;
+	box-shadow: 0 3px 12px rgba( 0, 0, 0, 0.18 );
+	color: #1d2327;
+	left: 24px;
+	max-width: min( 480px, calc( 100vw - 48px ) );
+	padding: 12px 16px;
+	position: fixed;
+	z-index: 100002;
+}
+
+.vwvtl-course-media-status a {
+	margin-inline-start: 8px;
+}
+
+.vwvtl-media-capture {
+	box-sizing: border-box;
+	margin: 0 auto;
+	max-width: 960px;
+	padding: 28px;
+}
+
+.vwvtl-media-capture h2 {
+	margin-top: 0;
+}
+
+.vwvtl-media-capture__choices {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+	margin: 20px 0;
+}
+
+.vwvtl-media-capture__choice {
+	align-items: center;
+	display: inline-flex;
+	gap: 7px;
+	min-height: 36px;
+}
+
+.vwvtl-media-capture__recorder {
+	margin-top: 20px;
+}
+
+/*
+ * The WordPress media modal supplies a smaller content region than the
+ * standalone recorder. Keep the preview and recording controls together so an
+ * instructor does not have to discover a second page scroll to start capture.
+ */
+.vwvtl-media-capture--capturing {
+	padding: 12px;
+}
+
+.vwvtl-media-capture--capturing .vwvtl-media-capture__recorder {
+	margin-top: 0;
+}
+
+.vwvtl-media-capture--capturing .vwr-header {
+	gap: 4px;
+	min-height: 28px;
+	padding: 3px 8px;
+}
+
+.vwvtl-media-capture--capturing .vwr-mark {
+	height: 16px;
+	width: 16px;
+}
+
+.vwvtl-media-capture--capturing .vwr-title {
+	font-size: 11px;
+	line-height: 14px;
+}
+
+.vwvtl-media-capture--capturing .vwr-header .vwr-button {
+	font-size: 11px;
+	min-height: 26px;
+	padding: 3px 6px;
+}
+
+.vwvtl-media-capture--capturing .vwr-body {
+	gap: 8px;
+	padding: 8px;
+}
+
+.vwvtl-media-capture--capturing .vwr-recorder {
+	min-height: clamp(220px, 38dvh, 330px);
+}
+
+.vwvtl-media-capture--capturing .vwr-preview {
+	min-height: clamp(160px, 28dvh, 240px);
+}
+
+.vwvtl-media-capture--capturing .vwr-controls {
+	padding: 8px;
+}
+
+.vwvtl-media-capture__notice {
+	background: #edfaef;
+	border-left: 4px solid #00a32a;
+	margin: 16px 0;
+	padding: 10px 12px;
+}
+
+@media screen and (max-width: 782px) {
+	.vwvtl-media-capture {
+		padding: 16px;
+	}
+
+	.vwvtl-capture-media-button {
+		margin-block-start: 6px;
+	}
+
+	.vwvtl-tutor-overlay {
+		max-width: calc( 100vw - 16px );
+	}
+}
