@@ -1,0 +1,283 @@
+# Copyright (C) 2026 VideoWhisper
+# This file is distributed under the GPLv2 or later.
+msgid ""
+msgstr ""
+"Project-Id-Version: VideoWhisper Video for Tutor LMS 0.1.1\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/videowhisper-video-for-tutor-lms\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-11-20T20:39:00+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: videowhisper-video-for-tutor-lms\n"
+
+#. Plugin Name of the plugin
+#: videowhisper-video-for-tutor-lms.php:3
+#: includes/class-settings.php:152
+msgid "VideoWhisper Video for Tutor LMS"
+msgstr ""
+
+#. Description of the plugin
+#: videowhisper-video-for-tutor-lms.php:4
+msgid "Capture local media through Tutor Course Builder's native Media Library controls."
+msgstr ""
+
+#. Author of the plugin
+#: videowhisper-video-for-tutor-lms.php:9
+#: includes/class-settings.php:50
+#: includes/class-settings.php:51
+msgid "VideoWhisper"
+msgstr ""
+
+#. Author URI of the plugin
+#: videowhisper-video-for-tutor-lms.php:10
+msgid "https://videowhisper.com/"
+msgstr ""
+
+#: includes/class-dependencies.php:31
+msgid "VideoWhisper Video for Tutor LMS requires Tutor LMS. Media Capture has not loaded."
+msgstr ""
+
+#: includes/class-media-capture-adapter.php:94
+#: includes/class-media-capture-adapter.php:95
+msgid "Media Capture"
+msgstr ""
+
+#: includes/class-media-capture-adapter.php:96
+msgid "Capture Video"
+msgstr ""
+
+#: includes/class-media-capture-adapter.php:97
+msgid "Capture Image"
+msgstr ""
+
+#: includes/class-media-capture-adapter.php:98
+msgid "Capture Thumbnail"
+msgstr ""
+
+#: includes/class-media-capture-adapter.php:99
+msgid "Capture Question Media"
+msgstr ""
+
+#: includes/class-media-capture-adapter.php:100
+msgid "Replace Capture"
+msgstr ""
+
+#: includes/class-media-capture-adapter.php:101
+msgid "Replace Video"
+msgstr ""
+
+#: includes/class-media-capture-adapter.php:102
+msgid "Replace this intro video? Its current selection will be removed, then you can upload or capture a replacement."
+msgstr ""
+
+#: includes/class-media-capture-adapter.php:103
+msgid "Choose a format to capture. Accepted media is added to the WordPress Media Library."
+msgstr ""
+
+#: includes/class-media-capture-adapter.php:104
+msgid "Media was captured. Select it below to use it in this course."
+msgstr ""
+
+#: includes/class-media-capture-adapter.php:105
+msgid "Use captured media"
+msgstr ""
+
+#: includes/class-media-capture-adapter.php:115
+msgid "VideoWhisper Capture"
+msgstr ""
+
+#: includes/class-media-capture-adapter.php:168
+#: includes/class-media-capture-adapter.php:254
+msgid "The capture session has expired. Reload the Course Builder and try again."
+msgstr ""
+
+#: includes/class-media-capture-adapter.php:174
+msgid "No valid captured media was uploaded."
+msgstr ""
+
+#: includes/class-media-capture-adapter.php:179
+msgid "The captured media is larger than this site allows."
+msgstr ""
+
+#: includes/class-media-capture-adapter.php:199
+msgid "That capture type cannot be used by this course media control."
+msgstr ""
+
+#: includes/class-media-capture-adapter.php:212
+msgid "The captured media could not be added to the WordPress Media Library."
+msgstr ""
+
+#: includes/class-media-capture-adapter.php:260
+msgid "The captured Media Library item was not found."
+msgstr ""
+
+#: includes/class-media-capture-adapter.php:264
+msgid "The captured Media Library item could not be removed."
+msgstr ""
+
+#: includes/class-media-capture-adapter.php:557
+msgid "Webcam Video"
+msgstr ""
+
+#: includes/class-media-capture-adapter.php:558
+msgid "Microphone Audio"
+msgstr ""
+
+#: includes/class-media-capture-adapter.php:559
+msgid "Screen Capture"
+msgstr ""
+
+#: includes/class-media-capture-adapter.php:560
+msgid "Webcam Photo"
+msgstr ""
+
+#: includes/class-media-capture-adapter.php:561
+msgid "Screenshot"
+msgstr ""
+
+#: includes/class-settings.php:69
+#: includes/class-settings.php:158
+msgid "Settings"
+msgstr ""
+
+#: includes/class-settings.php:144
+msgid "No limit reported"
+msgstr ""
+
+#. translators: %s: maximum allowed captured media upload size.
+#: includes/class-settings.php:147
+#, php-format
+msgid "Current WordPress Media Library upload limit: %s."
+msgstr ""
+
+#: includes/class-settings.php:159
+msgid "Connect"
+msgstr ""
+
+#: includes/class-settings.php:165
+msgid "Connect for support with your website and product filled in, access to your previous conversations, and eligible bonus Pro trials."
+msgstr ""
+
+#: includes/class-settings.php:166
+msgid "Install and activate the optional VideoWhisper CRM Connection companion to connect this website."
+msgstr ""
+
+#: includes/class-settings.php:167
+msgid "Get the CRM Connection companion"
+msgstr ""
+
+#: includes/class-settings.php:174
+msgid "Choose how the local recorder opens from Tutor Course Builder media controls."
+msgstr ""
+
+#: includes/class-settings.php:179
+msgid "Course Builder media integration"
+msgstr ""
+
+#: includes/class-settings.php:183
+msgid "Add VideoWhisper Media Capture controls to Tutor Course Builder."
+msgstr ""
+
+#: includes/class-settings.php:185
+msgid "Enabled by default. Disable temporarily to compare Tutor’s original Course Builder media controls without this integration."
+msgstr ""
+
+#: includes/class-settings.php:189
+msgid "Lesson media integration"
+msgstr ""
+
+#: includes/class-settings.php:193
+msgid "Add VideoWhisper capture controls to Curriculum lesson media and lesson description."
+msgstr ""
+
+#: includes/class-settings.php:195
+msgid "Enabled by default. Disable to test Tutor’s original lesson editor controls."
+msgstr ""
+
+#: includes/class-settings.php:199
+msgid "Quiz question media integration"
+msgstr ""
+
+#: includes/class-settings.php:203
+msgid "Add Media Capture to a quiz question description for photo, audio, video, or screen prompts."
+msgstr ""
+
+#: includes/class-settings.php:205
+msgid "Enabled by default. Captured media is added as the teacher’s question prompt; it does not collect learner media responses."
+msgstr ""
+
+#: includes/class-settings.php:209
+msgid "Skin"
+msgstr ""
+
+#: includes/class-settings.php:212
+msgid "Light"
+msgstr ""
+
+#: includes/class-settings.php:213
+msgid "Dark"
+msgstr ""
+
+#: includes/class-settings.php:214
+msgid "Auto"
+msgstr ""
+
+#: includes/class-settings.php:216
+msgid "Light is the default. Auto follows the device preference."
+msgstr ""
+
+#: includes/class-settings.php:220
+msgid "Show introductory screen"
+msgstr ""
+
+#: includes/class-settings.php:224
+msgid "Show the introductory screen before opening the live device preview."
+msgstr ""
+
+#: includes/class-settings.php:226
+msgid "Enabled by default. Continue opens the live preview with the recorder’s browser capture settings."
+msgstr ""
+
+#: includes/class-settings.php:233
+msgid "Tutor LMS uses the WordPress effective Media Library limit for Course Builder Featured Image, Intro Video, and Description media."
+msgstr ""
+
+#: includes/class-settings.php:234
+msgid "Check Tools > Site Health > Info for the maximum upload and post-data sizes. A site administrator or host can raise the PHP upload_max_filesize and post_max_size values; a WordPress multisite network can also apply a lower network limit. This plugin cannot raise a server policy."
+msgstr ""
+
+#: includes/class-settings.php:235
+msgid "The recorder checks the same site limit before upload, and WordPress independently rejects an over-limit upload. Browser quality, selected device, and screen content affect the final file size."
+msgstr ""
+
+#: includes/class-settings.php:237
+msgid "Contact VideoWhisper support"
+msgstr ""
+
+#: includes/class-settings.php:237
+msgid " for clarifications, assistance, suggestions, or extra services."
+msgstr ""
+
+#: videowhisper-video-for-tutor-lms.php:31
+msgid "Video for Tutor LMS: Connect for easier support and check for an eligible Pro trial."
+msgstr ""
+
+#: videowhisper-video-for-tutor-lms.php:32
+msgid "Open Connect"
+msgstr ""
+
+#: videowhisper-video-for-tutor-lms.php:33
+msgid "Remind me tomorrow"
+msgstr ""
+
+#: videowhisper-video-for-tutor-lms.php:34
+msgid "Remind me in a week"
+msgstr ""
+
+#: videowhisper-video-for-tutor-lms.php:35
+msgid "Dismiss permanently"
+msgstr ""

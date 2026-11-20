@@ -150,6 +150,27 @@ class Settings {
 		?>
 		<div class="wrap">
 			<h1><?php esc_html_e( 'VideoWhisper Video for Tutor LMS', 'videowhisper-video-for-tutor-lms' ); ?></h1>
+			<?php
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only settings navigation.
+			$active_tab = isset( $_GET['tab'] ) && is_string( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : 'settings';
+			?>
+			<h2 class="nav-tab-wrapper">
+				<a href="<?php echo esc_url( admin_url( 'admin.php?page=videowhisper-tutor-lms' ) ); ?>" class="nav-tab <?php echo 'connect' !== $active_tab ? 'nav-tab-active' : ''; ?>"><?php esc_html_e( 'Settings', 'videowhisper-video-for-tutor-lms' ); ?></a>
+				<a href="<?php echo esc_url( admin_url( 'admin.php?page=videowhisper-tutor-lms&tab=connect' ) ); ?>" class="nav-tab <?php echo 'connect' === $active_tab ? 'nav-tab-active' : ''; ?>"><?php esc_html_e( 'Connect', 'videowhisper-video-for-tutor-lms' ); ?></a>
+</h2>
+<?php
+if ( 'connect' === $active_tab ) {
+	\VideoWhisper_Connect_Entry_V1::render(
+		'videowhisper-video-for-tutor-lms',
+		__( 'Connect for support with your website and product filled in, access to your previous conversations, and eligible bonus Pro trials.', 'videowhisper-video-for-tutor-lms' ),
+		__( 'Install and activate the optional VideoWhisper CRM Connection companion to connect this website.', 'videowhisper-video-for-tutor-lms' ),
+		__( 'Get the CRM Connection companion', 'videowhisper-video-for-tutor-lms' )
+	);
+	echo '</div>';
+	return;
+}
+?>
+
 			<p><?php esc_html_e( 'Choose how the local recorder opens from Tutor Course Builder media controls.', 'videowhisper-video-for-tutor-lms' ); ?></p>
 			<form action="options.php" method="post">
 				<?php settings_fields( 'vwvtl_media_capture' ); ?>
