@@ -2,7 +2,7 @@
 /**
  * Plugin Name: VideoWhisper Video for Tutor LMS
  * Description: Capture local media through Tutor Course Builder's native Media Library controls.
- * Version: 0.1.1
+ * Version: 0.1.3.1
  * Requires at least: 6.5
  * Requires PHP: 7.4
  * Requires Plugins: tutor
@@ -20,25 +20,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-// The optional CRM companion provides the connection. The native entry is local.
-require_once __DIR__ . '/includes/class-videowhisper-connect-entry.php';
-\VideoWhisper_Connect_Entry_V1::register(
-	'videowhisper-video-for-tutor-lms',
-	'admin.php?page=videowhisper-tutor-lms&tab=connect',
-	__FILE__,
-	static function () {
-		return array(
-			'notice'  => __( 'Video for Tutor LMS: Connect for easier support and check for an eligible Pro trial.', 'videowhisper-video-for-tutor-lms' ),
-			'connect' => __( 'Open Connect', 'videowhisper-video-for-tutor-lms' ),
-			'day'     => __( 'Remind me tomorrow', 'videowhisper-video-for-tutor-lms' ),
-			'week'    => __( 'Remind me in a week', 'videowhisper-video-for-tutor-lms' ),
-			'forever' => __( 'Dismiss permanently', 'videowhisper-video-for-tutor-lms' ),
-		);
-	}
-);
+require_once __DIR__ . '/includes/class-videowhisper-connect.php';
+\VideoWhisper\Connect\TutorVideo\CRM_Connection::boot( __FILE__ );
 
 
-define( 'VWVTL_VERSION', '0.1.1' );
+define( 'VWVTL_VERSION', '0.1.3.1' );
 define( 'VWVTL_FILE', __FILE__ );
 define( 'VWVTL_DIR', plugin_dir_path( __FILE__ ) );
 define( 'VWVTL_URL', plugin_dir_url( __FILE__ ) );

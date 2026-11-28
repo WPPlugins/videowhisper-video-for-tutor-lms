@@ -160,12 +160,7 @@ class Settings {
 </h2>
 <?php
 if ( 'connect' === $active_tab ) {
-	\VideoWhisper_Connect_Entry_V1::render(
-		'videowhisper-video-for-tutor-lms',
-		__( 'Connect for support with your website and product filled in, access to your previous conversations, and eligible bonus Pro trials.', 'videowhisper-video-for-tutor-lms' ),
-		__( 'Install and activate the optional VideoWhisper CRM Connection companion to connect this website.', 'videowhisper-video-for-tutor-lms' ),
-		__( 'Get the CRM Connection companion', 'videowhisper-video-for-tutor-lms' )
-	);
+	\VideoWhisper\Connect\TutorVideo\CRM_Connection::render_native();
 	echo '</div>';
 	return;
 }

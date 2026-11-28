@@ -3,8 +3,8 @@ Contributors: videowhisper
 Tags: tutor lms, video recorder, screen recorder, elearning, media capture
 Requires at least: 6.5
 Requires PHP: 7.4
-Tested up to: 7.0
-Stable tag: 0.1.1
+Tested up to: 7.2
+Stable tag: 0.1.3.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -18,9 +18,9 @@ The plugin keeps Tutor LMS's original media controls available. It adds course, 
 
 = Optional VideoWhisper support connection =
 
-Open **Tutor LMS → VideoWhisper → Connect** for setup. With the separately installed [VideoWhisper CRM Connection companion](https://consult.videowhisper.com/crm-connection/), an administrator can opt in to connect this site. The connection can prefill the website and product in support requests and provide shortcuts to previous conversations after CRM sign-in. The course recording integration remains available without this connection.
+Open **Connect** in the plugin settings to register or sign in with an email code. The optional connection can prefill the site and product in support inquiries and open previous conversations.
 
-The companion sends the site URL, product identifier, submitted contact name and email, and the emailed verification code to [VideoWhisper CRM](https://consult.videowhisper.com/) after you consent. Later requests use a limited site credential to refresh status, verify the site, accept an offer you approve, or disconnect. VideoWhisper may request a signed response from the site to verify ownership. The connection does not send site media or content. Disconnect from the Connect tab to stop future status requests. The CRM retains service records under its [Privacy Policy](https://www.videowhisper.com/view.php?p=Privacy+Policy) and [Terms of Use](https://www.videowhisper.com/view.php?p=Terms+of+Use).
+VideoWhisper CRM is an optional external service for registration and account-linked support. The Connect screen opens without contacting the CRM before connection. Clicking **Load registration form** sends the product identifier to [VideoWhisper CRM](https://consult.videowhisper.com/) to retrieve the configured form. Submitting the form with consent sends the site URL, product identifier, contact name and email, and the answers you enter. Email code confirmation sends the code to the CRM. Optional support diagnostics are shown for review. An administrator can disconnect in Connect to end future status checks. See the [privacy policy](https://www.videowhisper.com/view.php?p=Privacy+Policy) and [terms of use](https://www.videowhisper.com/view.php?p=Terms+of+Use).
 
 VideoWhisper may offer eligible sites time-limited access to separate services or add-ons. The offer shows its availability, duration and what happens at expiry before you accept. The service offer creates no paid subscription and does not install any add-on. The features included in this directory product continue after the offer ends.
 
@@ -71,6 +71,16 @@ Captured media is uploaded to the WordPress Media Library on the site where this
 VideoWhisper Video for Tutor LMS is an independent integration. Tutor LMS is a third-party product available from Tutor LMS. WordPress is a product of the WordPress Foundation. All third-party product names and trademarks are the property of their respective owners. Their use here is solely to identify compatible products; no affiliation, endorsement, or sponsorship is implied.
 
 == Changelog ==
+
+= 0.1.3.1 =
+* Update the reviewed WordPress 7.2 compatibility metadata.
+
+= 0.1.3 =
+* Load the selected VideoWhisper CRM registration form on request in Connect.
+
+= 0.1.2 =
+* Load the shared built-in Connect client for email sign-in, registration and support.
+* Use text links in the Connect reminder.
 
 = 0.1.1 =
 * Add optional support connection and eligible trial details in the Connect settings.
