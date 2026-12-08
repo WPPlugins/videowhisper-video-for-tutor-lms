@@ -4,7 +4,7 @@ Tags: tutor lms, video recorder, screen recorder, elearning, media capture
 Requires at least: 6.5
 Requires PHP: 7.4
 Tested up to: 7.2
-Stable tag: 0.1.3.1
+Stable tag: 0.1.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -64,13 +64,16 @@ The bundled recorder is built from the GPL-2.0-or-later VideoWhisper Webcam, Mic
 
 == Privacy ==
 
-Captured media is uploaded to the WordPress Media Library on the site where this plugin is installed. The site owner controls WordPress media retention, access, backups, and any third-party storage or CDN configuration. This plugin does not include analytics or telemetry and does not make remote service requests.
+Captured media is uploaded to the WordPress Media Library on the site where this plugin is installed. The site owner controls WordPress media retention, access, backups, and any third-party storage or CDN configuration. Media capture requires no VideoWhisper service. The optional Connect feature uses the external service described above.
 
 == Third-party product notices ==
 
 VideoWhisper Video for Tutor LMS is an independent integration. Tutor LMS is a third-party product available from Tutor LMS. WordPress is a product of the WordPress Foundation. All third-party product names and trademarks are the property of their respective owners. Their use here is solely to identify compatible products; no affiliation, endorsement, or sponsorship is implied.
 
 == Changelog ==
+
+= 0.1.4 =
+* Fix an upload error when saving an audio or video recording from Tutor Course Builder to the WordPress Media Library.
 
 = 0.1.3.1 =
 * Update the reviewed WordPress 7.2 compatibility metadata.
@@ -90,6 +93,9 @@ VideoWhisper Video for Tutor LMS is an independent integration. Tutor LMS is a t
 * Initial public release: browser media capture for Tutor LMS Course Builder and WordPress.org packaging/privacy documentation.
 
 == Upgrade Notice ==
+
+= 0.1.4 =
+Update to save audio and video recordings from Course Builder to your Media Library.
 
 = 0.1.0 =
 

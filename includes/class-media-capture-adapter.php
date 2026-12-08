@@ -212,6 +212,7 @@ class Media_Capture_Adapter {
 			return new \WP_Error( 'vwvtl_capture_attachment', __( 'The captured media could not be added to the WordPress Media Library.', 'videowhisper-video-for-tutor-lms' ), array( 'status' => 500 ) );
 		}
 
+		require_once ABSPATH . 'wp-admin/includes/media.php';
 		require_once ABSPATH . 'wp-admin/includes/image.php';
 		$attachment_metadata = wp_generate_attachment_metadata( $attachment_id, $upload['file'] );
 		wp_update_attachment_metadata( $attachment_id, $this->complete_attachment_metadata( $attachment_metadata, $metadata, $mime_type ) );
