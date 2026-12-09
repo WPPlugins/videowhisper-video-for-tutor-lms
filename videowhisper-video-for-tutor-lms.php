@@ -2,7 +2,7 @@
 /**
  * Plugin Name: VideoWhisper Video for Tutor LMS
  * Description: Capture local media through Tutor Course Builder's native Media Library controls.
- * Version: 0.1.6
+ * Version: 0.1.7
  * Requires at least: 6.9
  * Requires PHP: 8.2
  * Requires Plugins: tutor
@@ -24,7 +24,7 @@ require_once __DIR__ . '/includes/class-videowhisper-connect.php';
 \VideoWhisper\Connect\TutorVideo\CRM_Connection::boot( __FILE__ );
 
 
-define( 'VWVTL_VERSION', '0.1.6' );
+define( 'VWVTL_VERSION', '0.1.7' );
 define( 'VWVTL_FILE', __FILE__ );
 define( 'VWVTL_DIR', plugin_dir_path( __FILE__ ) );
 define( 'VWVTL_URL', plugin_dir_url( __FILE__ ) );
