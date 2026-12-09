@@ -69,7 +69,7 @@ class Media_Capture_Adapter {
 		wp_enqueue_script(
 			'vwvtl-recorder',
 			VWVTL_URL . 'assets/recorder/videowhisper-recorder.browser.js',
-			array(),
+			array( 'wp-element', 'react-jsx-runtime' ),
 			VWVTL_VERSION,
 			true
 		);

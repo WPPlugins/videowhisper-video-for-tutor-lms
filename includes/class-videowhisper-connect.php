@@ -75,9 +75,14 @@ final class CRM_Connection {
 		}
 	}
 
+	private static function request_method(): string {
+		return isset( $_SERVER['REQUEST_METHOD'] ) && is_string( $_SERVER['REQUEST_METHOD'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) : '';
+	}
+
 	public static function redirect_legacy_page(): void {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only local redirect, with an exact slug and capability check.
-		if ( current_user_can( 'manage_options' ) && 'GET' === ( $_SERVER['REQUEST_METHOD'] ?? '' ) && 'vws-crm-' . self::PRODUCT === ( $_GET['page'] ?? '' ) ) {
+		$page = isset( $_GET['page'] ) && is_string( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
+		if ( current_user_can( 'manage_options' ) && 'GET' === self::request_method() && 'vws-crm-' . self::PRODUCT === $page ) {
 			self::redirect_to_connect();
 		}
 	}
@@ -94,7 +99,10 @@ final class CRM_Connection {
 
 	public static function reminder(): void {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only screen selection.
-		if ( ! current_user_can( 'manage_options' ) || self::SCREEN !== ( $_GET['page'] ?? '' ) || 'connect' === ( $_GET['tab'] ?? '' ) ) {
+		$page = isset( $_GET['page'] ) && is_string( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only screen selection.
+		$tab = isset( $_GET['tab'] ) && is_string( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : '';
+		if ( ! current_user_can( 'manage_options' ) || self::SCREEN !== $page || 'connect' === $tab ) {
 			return;
 		}
 		$since = (int) get_option( self::FIRST_USED );
@@ -121,7 +129,7 @@ final class CRM_Connection {
 	}
 
 	public static function save_reminder(): void {
-		if ( ! current_user_can( 'manage_options' ) || 'POST' !== ( $_SERVER['REQUEST_METHOD'] ?? '' ) ) {
+		if ( ! current_user_can( 'manage_options' ) || 'POST' !== self::request_method() ) {
 			wp_die( '', '', array( 'response' => 403 ) );
 		}
 		check_admin_referer( self::REMINDER );
@@ -144,7 +152,8 @@ final class CRM_Connection {
 	public static function legacy_post(): void {
 		// The delegated handler verifies the method, capability and product nonce.
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing
-		if ( self::PRODUCT === ( $_POST['plugin'] ?? '' ) ) {
+		$product = isset( $_POST['plugin'] ) && is_string( $_POST['plugin'] ) ? sanitize_key( wp_unslash( $_POST['plugin'] ) ) : '';
+		if ( self::PRODUCT === $product ) {
 			self::post();
 		}
 	}
@@ -663,7 +672,7 @@ final class CRM_Connection {
 	}
 
 	public static function post(): void {
-		if ( ! current_user_can( 'manage_options' ) || 'POST' !== ( $_SERVER['REQUEST_METHOD'] ?? '' ) ) {
+		if ( ! current_user_can( 'manage_options' ) || 'POST' !== self::request_method() ) {
 			wp_die( '', '', array( 'response' => 403 ) );
 		}
 		$input = wp_unslash( $_POST );

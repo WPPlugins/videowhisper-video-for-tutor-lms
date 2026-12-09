@@ -1,10 +1,10 @@
 === VideoWhisper Video for Tutor LMS ===
 Contributors: videowhisper
 Tags: tutor lms, video recorder, screen recorder, elearning, media capture
-Requires at least: 6.5
-Requires PHP: 7.4
+Requires at least: 6.9
+Requires PHP: 8.2
 Tested up to: 7.2
-Stable tag: 0.1.5
+Stable tag: 0.1.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -56,7 +56,7 @@ Yes. Tutor LMS → VideoWhisper has separate toggles for Course Basics, lessons,
 
 = Where is the recorder source? =
 
-The bundled recorder is built from the GPL-2.0-or-later VideoWhisper Webcam, Microphone & Screen Recorder source. Review its readable source and build instructions at https://github.com/videowhisper/Webcam-Microphone-Screen-Recorder . Developers may build a compatible recorder release there and replace the included browser bundle. Source maps and development dependencies are not included in this plugin package.
+The bundled recorder is built from the GPL-2.0-or-later VideoWhisper Webcam, Microphone & Screen Recorder source. Review its readable source and build instructions at https://github.com/videowhisper/Webcam-Microphone-Screen-Recorder/tree/8c058e45bd3f7412cbe20994f2db9668e4482433 . Build the WordPress variant with `npm ci` and `npm run build:wordpress`. Its manifest is in `assets/recorder/build-manifest.json`. WordPress supplies the React and JSX runtime. Source maps and development dependencies are not included in this plugin package.
 
 == Screenshots ==
 
@@ -71,6 +71,10 @@ Captured media is uploaded to the WordPress Media Library on the site where this
 VideoWhisper Video for Tutor LMS is an independent integration. Tutor LMS is a third-party product available from Tutor LMS. WordPress is a product of the WordPress Foundation. All third-party product names and trademarks are the property of their respective owners. Their use here is solely to identify compatible products; no affiliation, endorsement, or sponsorship is implied.
 
 == Changelog ==
+
+= 0.1.6 =
+* Use the shared recorder build with WordPress React and JSX.
+* Set the minimum requirements to WordPress 6.9 and PHP 8.2.
 
 = 0.1.5 =
 * Save microphone-only WebM recordings as audio in the WordPress Media Library. Video WebM recordings remain available to Tutor's video controls.

@@ -1,0 +1,68 @@
+{
+  "application": "VideoWhisper Webcam Microphone Screen Recorder",
+  "variant": "free-wordpress",
+  "license": "GPL-2.0-or-later",
+  "source_repository": "https://github.com/videowhisper/Webcam-Microphone-Screen-Recorder",
+  "fingerprint_method": "SHA256 of sorted compact JSON path-to-SHA256 mapping.",
+  "commands": [
+    "npm ci",
+    "npm run build:wordpress"
+  ],
+  "wordpress_dependencies": [
+    "wp-element",
+    "react-jsx-runtime"
+  ],
+  "assets": {
+    "videowhisper-recorder.browser.js": {
+      "sha256": "a07efe8ed65762366bd745c2b5940d1003aece2703227a0d69db15dc85aea5cd",
+      "bytes": 50514
+    },
+    "videowhisper-recorder.css": {
+      "sha256": "a9c1d7f6230d11ff543da8e7fdf52e2cecadb8bd9ca2761ab3900e0aff00acbc",
+      "bytes": 11307
+    }
+  },
+  "source_version": "0.1.2",
+  "build_version": "0.1.2-wp-29285fc6cdb3",
+  "exact_public_commit": "8c058e45bd3f7412cbe20994f2db9668e4482433",
+  "source_tree_sha256": "29285fc6cdb361facbd95dd209db3b96f05b9a36e3df41f07a727e8a9affb087",
+  "source_files": {
+    "package-lock.json": "d1b6158c56bd65d9b3708e94d255f3d4dc3d89eb02ca681f873647bc6ee22333",
+    "package.json": "842f11131c90c51b06ed7dd9af4b627731d0612379cd9c660f80d4e450665efd",
+    "packages/recorder-core/package.json": "36830f0ad3435a532d99e3b2b230b0e7ad2f86d36bf0182124eae49050f96a50",
+    "packages/recorder-core/src/capabilities.ts": "5715c8af47501abd147e645cd6e0dc6c203350bb3240f8ccd3f44b22fc32a6ee",
+    "packages/recorder-core/src/constraints.ts": "3f5d55f7612c701c72589ffaf2dd1bd5125ef38ea58bd3fbeda06c5e0f9fa72a",
+    "packages/recorder-core/src/errors.ts": "de6bd3271fe9e3df865a6af2d7dfa88a96c1a95ad41ad7945c6e41e8e32a34fb",
+    "packages/recorder-core/src/events.ts": "5eb8ec7d7d69f1b44f7d276aa463cbfe2ccf4fae04773d84316cf29aef8fc431",
+    "packages/recorder-core/src/index.ts": "ec5489baec7133a411d226d7e4b0bdba5ca8749ac19bed5ad6cfb4286898750a",
+    "packages/recorder-core/src/recorder.ts": "ebfa906f5b1f036628b7e5e669297e1637bad51314d98446add4e2b31096c609",
+    "packages/recorder-core/src/utils.ts": "a05327e62ca750781388ad78898335638e85aeee6e1aeae4b45a5fe505415260",
+    "packages/recorder-core/tsconfig.json": "aaa12906dac8967970d831cfadf2ae6757ce39041eab5e7097de0ec3d493c884",
+    "packages/recorder-free/package.json": "2519189a3977ff6285c709a12caad6c2239f09715dbd175d836183a3b3f7145b",
+    "packages/recorder-free/src/index.ts": "665284bfc66bbbb461946ab820bb6b8a9282674a2093aa9ffbcad3ad55651ace",
+    "packages/recorder-free/tsconfig.json": "aaa12906dac8967970d831cfadf2ae6757ce39041eab5e7097de0ec3d493c884",
+    "packages/recorder-iframe/package.json": "b746cf51744cd47864021bf5f52507599dd3c10642509a6f76d2e40ddd28cacc",
+    "packages/recorder-iframe/src/index.tsx": "f04464c0f11be802eedcd5ed7a727aaede2634a4bf1ed75542d2ec7b5cca5792",
+    "packages/recorder-iframe/tsconfig.json": "95c501e4deac8c27ca9315dcfebdedc5f0d0496ba07039f6cdbc2c6fe8f0398b",
+    "packages/recorder-iframe/vite.config.ts": "8f685624d56921481805c64631903e676b16600c4c0879f96e25d6d5bc3dcf9e",
+    "packages/recorder-react/package.json": "9f902405a34582bca1f960ad4b6bab51ed480a1d13c25f8decbe28facd6c8c0c",
+    "packages/recorder-react/src/index.tsx": "e7df86341a264aa57b2dcd09f35e9cfd9fbe45cd37f1e4683229a7a9030d92d0",
+    "packages/recorder-react/tsconfig.json": "b85e9a29ed1e3dbca3d891033f4d01a43ab71b18a7a84c8efbe499f3b162d6c7",
+    "packages/recorder-types/package.json": "e8f0f5a6d2ec68fffb10e823593260b10903b04c12f15dc0590fc46fcbc1a760",
+    "packages/recorder-types/src/index.ts": "dd8a2114483c612c81d75cf8ccf8eda0e94bd3902f6ead7c70276cc1395de80f",
+    "packages/recorder-types/tsconfig.json": "48d4b271858044bd44151005a535dc17927168b2008dc6ca72c9b97fd46fa15f",
+    "packages/recorder-ui/package.json": "8591400fd4cc3511614f34f793edf479e66315e0a1362bdb4342dd09456cb6cc",
+    "packages/recorder-ui/src/index.ts": "00a0e272b3bacfdb48dda174d249c95a94cb62bd0b5e09f21446cf5f9f599f18",
+    "packages/recorder-ui/src/styles.css": "970ca9023a6b8f63ed8c96511ccddfcaa02b91d073321ffb60a67ba7c09e3fcb",
+    "packages/recorder-ui/tsconfig.json": "aaa12906dac8967970d831cfadf2ae6757ce39041eab5e7097de0ec3d493c884",
+    "packages/recorder-upload/package.json": "9fa5489c5fe067250d59af4be03c35ddb2155852b28415bf1dc538431bf47074",
+    "packages/recorder-upload/src/index.ts": "a2e012410e7bdace20dc26de0dd848986ce4112239fec357633f995c6b3889c4",
+    "packages/recorder-upload/tsconfig.json": "aaa12906dac8967970d831cfadf2ae6757ce39041eab5e7097de0ec3d493c884",
+    "packages/recorder-vanilla/package.json": "2e725bf55abadeac61c9da63703688bd2ae5d1649add15d4615989bd34514730",
+    "packages/recorder-vanilla/src/index.tsx": "b4cdc2fe84f0e705c8ef1bfda6d9b227444d5f829be6bbff6d0a5c3ab773b37b",
+    "packages/recorder-vanilla/tsconfig.json": "2d9771df454b3ef326828d6fcf84fe106f8428f8e8821698eab34360f4627b18",
+    "packages/recorder-vanilla/vite.config.ts": "454daecad5a37bf2ef56dc0bf89bd11f5ef87acbc2c7efd329a50801bc6752bf",
+    "tsconfig.base.json": "e26003046a967f9fc9c070014a68efade09fe44763147c178f6743aee820bb8b",
+    "tsconfig.json": "adacebb5391e70f6f55f562ad799d4df198f2fd334815c96f7f69b03d36fd771"
+  }
+}
