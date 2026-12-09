@@ -4,7 +4,7 @@ Tags: tutor lms, video recorder, screen recorder, elearning, media capture
 Requires at least: 6.5
 Requires PHP: 7.4
 Tested up to: 7.2
-Stable tag: 0.1.4
+Stable tag: 0.1.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -72,6 +72,9 @@ VideoWhisper Video for Tutor LMS is an independent integration. Tutor LMS is a t
 
 == Changelog ==
 
+= 0.1.5 =
+* Save microphone-only WebM recordings as audio in the WordPress Media Library. Video WebM recordings remain available to Tutor's video controls.
+
 = 0.1.4 =
 * Fix an upload error when saving an audio or video recording from Tutor Course Builder to the WordPress Media Library.
 
@@ -93,6 +96,9 @@ VideoWhisper Video for Tutor LMS is an independent integration. Tutor LMS is a t
 * Initial public release: browser media capture for Tutor LMS Course Builder and WordPress.org packaging/privacy documentation.
 
 == Upgrade Notice ==
+
+= 0.1.5 =
+New microphone-only WebM recordings appear as audio in the Media Library.
 
 = 0.1.4 =
 Update to save audio and video recordings from Course Builder to your Media Library.
