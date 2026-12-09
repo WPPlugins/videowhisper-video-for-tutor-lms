@@ -4,15 +4,17 @@ Tags: tutor lms, video recorder, screen recorder, elearning, media capture
 Requires at least: 6.9
 Requires PHP: 8.2
 Tested up to: 7.2
-Stable tag: 0.1.7
+Stable tag: 0.1.8
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Capture webcam video, screen recordings, photos, audio, and screenshots directly into Tutor LMS Course Builder.
+Capture video, audio, screens and photos in Tutor LMS Course Builder. Review each capture and save it to your WordPress Media Library.
 
 == Description ==
 
 VideoWhisper Video for Tutor LMS adds a Media Capture tab to WordPress's existing Media modal in Tutor LMS Course Builder. Instructors can capture and review local webcam video, microphone audio, screen recordings, photos, and screenshots before saving them in the site's own Media Library.
+
+[Record your first lesson with the quick-start guide](https://github.com/videowhisper/Webcam-Microphone-Screen-Recorder/blob/main/docs/tutor-lms-quick-start.md). Follow one clip from Course Builder to the learner’s lesson.
 
 The plugin keeps Tutor LMS's original media controls available. It adds course, lesson, and quiz-question media capture where the native controls already accept media. Quiz prompt captures are embedded in the question description and can be replaced or removed before the instructor confirms the existing Tutor LMS action.
 
@@ -26,11 +28,13 @@ The plugin keeps Tutor LMS's original media controls available. It adds course, 
 
 == Installation ==
 
-1. Install and activate Tutor LMS.
-2. Upload the `videowhisper-video-for-tutor-lms` folder to `/wp-content/plugins/`, or install the plugin ZIP from **Plugins → Add New → Upload Plugin**.
-3. Activate **VideoWhisper Video for Tutor LMS**.
-4. Open **Tutor LMS → VideoWhisper** to review capture settings.
-5. Edit a course in Tutor LMS Course Builder and use the existing Media controls or the added Media Capture actions.
+1. In your WordPress dashboard, open **Plugins → Add New Plugin**. Search for [Tutor LMS](https://wordpress.org/plugins/tutor/), select **Install Now**, then **Activate**.
+2. On the same screen, search for **VideoWhisper Video for Tutor LMS**, select **Install Now**, then **Activate**.
+3. Edit a course in **Tutor LMS → Courses**. In the **Curriculum** tab, open a lesson and select **Capture Video** in the video area. Choose **Webcam Video**, select **Continue**, and grant camera or microphone access when your browser asks.
+4. Record a short clip, stop and play the preview. Select **Accept and send** to save the clip to the Media Library and attach it to the lesson. Select **Update**, then save the course.
+5. When the course is published, open the lesson as an enrolled learner in a separate browser profile and play the saved clip.
+
+Use a current browser over HTTPS. The WordPress upload limit applies. Open **Tutor LMS → VideoWhisper** to review capture settings, or follow the [step-by-step quick-start guide](https://github.com/videowhisper/Webcam-Microphone-Screen-Recorder/blob/main/docs/tutor-lms-quick-start.md).
 
 == Frequently Asked Questions ==
 
@@ -60,7 +64,12 @@ VideoWhisper may offer eligible sites time-limited access to separate services o
 
 == Screenshots ==
 
-1. VideoWhisper browser recorder preview, available from Media Capture in Tutor LMS Course Builder.
+1. Open a lesson in Tutor LMS Course Builder and select Capture Video.
+2. Play the webcam recording in the review screen before accepting the upload.
+3. Check the attached video in the lesson editor and select Update to keep it.
+4. Play the same recording as an enrolled learner in Tutor LMS.
+
+Screenshots use a fictional course and AI-generated course artwork as sample media.
 
 == Privacy ==
 
@@ -71,6 +80,9 @@ Captured media is uploaded to the WordPress Media Library on the site where this
 VideoWhisper Video for Tutor LMS is an independent integration. Tutor LMS is a third-party product available from Tutor LMS. WordPress is a product of the WordPress Foundation. All third-party product names and trademarks are the property of their respective owners. Their use here is solely to identify compatible products; no affiliation, endorsement, or sponsorship is implied.
 
 == Changelog ==
+
+= 0.1.8 =
+* Add a dashboard install walkthrough, a quick-start guide and a four-step lesson capture gallery.
 
 = 0.1.7 =
 * Move the optional VideoWhisper support connection details to the FAQ.
