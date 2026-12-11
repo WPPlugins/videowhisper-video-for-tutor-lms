@@ -11,6 +11,11 @@
 	var nextContext = 'media';
 	var activeQuizActionTarget = null;
 
+	/* Tutor can load its translation catalog with a lazy Course Builder chunk. */
+	function tutorUploadVideoLabel() {
+		return wp.i18n && 'function' === typeof wp.i18n.__ ? wp.i18n.__( 'Upload Video', 'tutor' ) : 'Upload Video';
+	}
+
 	function escapeHtml( value ) {
 		return $( '<div />' ).text( value || '' ).html();
 	}
@@ -787,19 +792,46 @@
 		}
 	}
 
-	/*
-	 * Tutor's Course Builder is React-owned. Never insert or remove a sibling
-	 * inside its tree: React's next reconciliation can otherwise fail with
-	 * insertBefore/NotFoundError after a successful course update. These controls
-	 * live in document.body and are positioned next to the native trigger. They
-	 * use document coordinates rather than viewport-fixed coordinates, so they
-	 * move naturally with the Course Builder while the page scrolls.
-	 */
+	/* Tutor's empty HTML5 video field is a vertical action stack. Add our own
+	 * button without wrapping, moving or removing any React-owned children. */
+	function syncTutorVideoShortcut( trigger ) {
+		var button = $( '#vwvtl-tutor-overlay-video' );
+		if ( button.length && ( ! trigger.length || button.prev().get( 0 ) !== trigger.get( 0 ) ) ) {
+			button.parent().removeClass( 'vwvtl-video-capture-field' );
+			button.remove();
+			button = $();
+		}
+		if ( ! trigger.length ) {
+			return;
+		}
+
+		trigger.parent().addClass( 'vwvtl-video-capture-field' );
+		if ( ! button.length ) {
+			button = $( '<button type="button" aria-haspopup="dialog"></button>' )
+				.attr( 'id', 'vwvtl-tutor-overlay-video' )
+				.addClass( trigger.attr( 'class' ) || 'button' )
+				.addClass( 'vwvtl-capture-video-button' )
+				.append( '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="2" y="6" width="13" height="12" rx="2"/><path d="M15 10l6-3v10l-6-3z"/></svg>' )
+				.append( $( '<span></span>' ).text( settings.captureVideoLabel ) );
+			if ( trigger.attr( 'data-size' ) ) {
+				button.attr( 'data-size', trigger.attr( 'data-size' ) );
+			}
+			button.on( 'click', function( event ) {
+				event.preventDefault();
+				event.stopPropagation();
+				openNativePicker( trigger, 'video' );
+			} );
+			trigger.after( button );
+		}
+		button.prop( 'disabled', trigger.prop( 'disabled' ) );
+	}
+
+	/* Image replacement and question actions sit over their native previews.
+	 * Keep these positioned controls outside Tutor's React-owned action stacks. */
 	function syncTutorOverlay( key, trigger, className, label, context, placement, anchor, offset, styleTrigger ) {
 		var id = 'vwvtl-tutor-overlay-' + key;
 		var button = $( '#' + id );
 		var labelElement;
-		var iconElement;
 		anchor = anchor && anchor.length ? anchor : trigger;
 		styleTrigger = styleTrigger && styleTrigger.length ? styleTrigger : trigger;
 		offset = offset || 0;
@@ -822,15 +854,6 @@
 			labelElement.contents().filter( function() {
 				return 3 === this.nodeType;
 			} ).remove();
-			/* Tutor keeps the upload-media illustration next to, rather than inside,
-			 * its Video button. Keep that visual cue on the matching capture action. */
-			if ( 'vwvtl-capture-video-button' === className ) {
-				iconElement = styleTrigger.parent().children( 'svg' ).first().clone();
-				if ( iconElement.length ) {
-					iconElement.attr( 'aria-hidden', 'true' );
-					button.append( iconElement );
-				}
-			}
 			labelElement.append( document.createTextNode( label ) );
 			button.append( labelElement );
 			button.on( 'click', function( event ) {
@@ -934,7 +957,8 @@
 		var curriculum = isCurriculumRoute();
 		var enabled = curriculum ? settings.lessonIntegration : settings.courseIntegration;
 		if ( ! enabled ) {
-			$( '.vwvtl-capture-media-button, #vwvtl-tutor-overlay-thumbnail, #vwvtl-tutor-overlay-video, #vwvtl-tutor-overlay-image, #vwvtl-tutor-overlay-replace-featured-image, #vwvtl-tutor-overlay-replace-intro-thumbnail' ).remove();
+			syncTutorVideoShortcut( $() );
+			$( '.vwvtl-capture-media-button, #vwvtl-tutor-overlay-thumbnail, #vwvtl-tutor-overlay-image, #vwvtl-tutor-overlay-replace-featured-image, #vwvtl-tutor-overlay-replace-intro-thumbnail' ).remove();
 			syncQuizCaptureControl();
 			return;
 		}
@@ -946,10 +970,11 @@
 		 * type/size hint; retain Replace Capture once an image is selected. */
 		$( '#vwvtl-tutor-overlay-thumbnail' ).remove();
 
-		var videoButton = $( 'button[data-cy="upload-media"]' ).filter( function() {
-			return 'Upload Video' === $( this ).text().trim();
-		} ).first();
-		syncTutorOverlay( 'video', videoButton, 'vwvtl-capture-video-button', settings.captureVideoLabel, 'video', 'below' );
+		var videoLabel = tutorUploadVideoLabel();
+		var videoButton = $( 'button[data-cy="upload-media"]:visible' ).filter( function() {
+			return $( this ).text().trim() === videoLabel;
+		} ).last();
+		syncTutorVideoShortcut( videoButton );
 
 		var imageButton = $( 'button[data-cy="upload-media"]' ).filter( function() {
 			return 'Upload Image' === $( this ).text().trim();
@@ -1053,7 +1078,7 @@
 			if ( 'Upload Thumbnail' === label ) {
 				nextContext = 'thumbnail';
 			}
-			if ( 'Upload Video' === label ) {
+			if ( tutorUploadVideoLabel() === label ) {
 				nextContext = 'video';
 			}
 			if ( 'Upload Image' === label ) {

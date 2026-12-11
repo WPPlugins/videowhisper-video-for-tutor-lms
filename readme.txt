@@ -4,7 +4,7 @@ Tags: tutor lms, video recorder, screen recorder, elearning, media capture
 Requires at least: 6.9
 Requires PHP: 8.2
 Tested up to: 7.2
-Stable tag: 0.1.8
+Stable tag: 0.1.9
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -80,6 +80,9 @@ Captured media is uploaded to the WordPress Media Library on the site where this
 VideoWhisper Video for Tutor LMS is an independent integration. Tutor LMS is a third-party product available from Tutor LMS. WordPress is a product of the WordPress Foundation. All third-party product names and trademarks are the property of their respective owners. Their use here is solely to identify compatible products; no affiliation, endorsement, or sponsorship is implied.
 
 == Changelog ==
+
+= 0.1.9 =
+* Give Capture Video its own space in the course builder so the upload options and file requirements stay readable. Add a camera icon to the button.
 
 = 0.1.8 =
 * Add a dashboard install walkthrough, a quick-start guide and a four-step lesson capture gallery.

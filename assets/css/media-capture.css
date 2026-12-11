@@ -23,11 +23,22 @@
 	width: 16px;
 }
 
-/* Match Tutor's Upload Video affordance without changing its React-owned row. */
+/* Tutor uses a 164px stack for Upload Video, Add from URL and the format hint.
+ * Keep its minimum size and let translated labels or narrow layouts grow. */
+div.vwvtl-video-capture-field {
+	box-sizing: border-box;
+	height: auto;
+	min-height: 164px;
+	padding-block: 12px;
+}
+
 .vwvtl-capture-video-button {
 	align-items: center;
 	display: inline-flex;
+	flex: 0 0 auto;
 	gap: 7px;
+	max-width: 100%;
+	white-space: normal;
 }
 
 .vwvtl-capture-video-button > svg {
