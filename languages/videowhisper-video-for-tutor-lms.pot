@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: VideoWhisper Video for Tutor LMS 0.1.3\n"
+"Project-Id-Version: VideoWhisper Video for Tutor LMS 0.1.10\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/videowhisper-video-for-tutor-lms\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-24T18:10:12+00:00\n"
+"POT-Creation-Date: 2026-12-25T10:10:58+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: videowhisper-video-for-tutor-lms\n"
@@ -91,7 +91,7 @@ msgid "VideoWhisper Capture"
 msgstr ""
 
 #: includes/class-media-capture-adapter.php:168
-#: includes/class-media-capture-adapter.php:254
+#: includes/class-media-capture-adapter.php:261
 msgid "The capture session has expired. Reload the Course Builder and try again."
 msgstr ""
 
@@ -103,39 +103,39 @@ msgstr ""
 msgid "The captured media is larger than this site allows."
 msgstr ""
 
-#: includes/class-media-capture-adapter.php:199
+#: includes/class-media-capture-adapter.php:206
 msgid "That capture type cannot be used by this course media control."
 msgstr ""
 
-#: includes/class-media-capture-adapter.php:212
+#: includes/class-media-capture-adapter.php:219
 msgid "The captured media could not be added to the WordPress Media Library."
 msgstr ""
 
-#: includes/class-media-capture-adapter.php:260
+#: includes/class-media-capture-adapter.php:267
 msgid "The captured Media Library item was not found."
 msgstr ""
 
-#: includes/class-media-capture-adapter.php:264
+#: includes/class-media-capture-adapter.php:271
 msgid "The captured Media Library item could not be removed."
 msgstr ""
 
-#: includes/class-media-capture-adapter.php:557
+#: includes/class-media-capture-adapter.php:563
 msgid "Webcam Video"
 msgstr ""
 
-#: includes/class-media-capture-adapter.php:558
+#: includes/class-media-capture-adapter.php:564
 msgid "Microphone Audio"
 msgstr ""
 
-#: includes/class-media-capture-adapter.php:559
+#: includes/class-media-capture-adapter.php:565
 msgid "Screen Capture"
 msgstr ""
 
-#: includes/class-media-capture-adapter.php:560
+#: includes/class-media-capture-adapter.php:566
 msgid "Webcam Photo"
 msgstr ""
 
-#: includes/class-media-capture-adapter.php:561
+#: includes/class-media-capture-adapter.php:567
 msgid "Screenshot"
 msgstr ""
 
@@ -250,346 +250,495 @@ msgstr ""
 msgid " for clarifications, assistance, suggestions, or extra services."
 msgstr ""
 
-#: includes/class-videowhisper-connect.php:108
-msgid "Remind me tomorrow"
+#: includes/class-videowhisper-connect.php:49
+msgid "You cannot manage this connection."
 msgstr ""
 
-#: includes/class-videowhisper-connect.php:109
-msgid "Remind me in a week"
+#: includes/class-videowhisper-connect.php:51
+msgid "POST is required."
 msgstr ""
 
-#: includes/class-videowhisper-connect.php:110
-msgid "Dismiss permanently"
+#: includes/class-videowhisper-connect.php:91
+#: includes/class-videowhisper-connect.php:540
+msgid "VideoWhisper connection"
 msgstr ""
 
-#. translators: %1$s: product name.
-#: includes/class-videowhisper-connect.php:115
-#, php-format
-msgid "%1$s: Connect to prefill support requests."
+#: includes/class-videowhisper-connect.php:92
+#: includes/class-videowhisper-connect.php:532
+msgid "Account"
 msgstr ""
 
-#: includes/class-videowhisper-connect.php:116
-msgid "Open Connect"
+#: includes/class-videowhisper-connect.php:92
+#: includes/class-videowhisper-connect.php:531
+msgid "Support"
 msgstr ""
 
-#: includes/class-videowhisper-connect.php:205
+#: includes/class-videowhisper-connect.php:97
+msgid "Contact options"
+msgstr ""
+
+#: includes/class-videowhisper-connect.php:98
+msgid "Existing contact"
+msgstr ""
+
+#: includes/class-videowhisper-connect.php:98
+msgid "New contact"
+msgstr ""
+
+#: includes/class-videowhisper-connect.php:105
+#: includes/class-videowhisper-connect.php:372
+msgid "Name"
+msgstr ""
+
+#: includes/class-videowhisper-connect.php:106
+#: includes/class-videowhisper-connect.php:622
+#: includes/class-videowhisper-connect.php:641
+msgid "Email"
+msgstr ""
+
+#: includes/class-videowhisper-connect.php:107
+msgid "PIN or login code"
+msgstr ""
+
+#: includes/class-videowhisper-connect.php:113
+msgid "Provider terms"
+msgstr ""
+
+#: includes/class-videowhisper-connect.php:113
+msgid "Provider privacy policy"
+msgstr ""
+
+#: includes/class-videowhisper-connect.php:113
+#: includes/class-videowhisper-connect.php:371
+msgid "Contact support"
+msgstr ""
+
+#: includes/class-videowhisper-connect.php:118
+msgid "Review the assigned department, its fields and the details you selected before sending the request in VideoWhisper."
+msgstr ""
+
+#: includes/class-videowhisper-connect.php:119
+msgid "Message"
+msgstr ""
+
+#: includes/class-videowhisper-connect.php:120
+msgid "Optional site details"
+msgstr ""
+
+#: includes/class-videowhisper-connect.php:121
+msgid "VideoWhisper plugins, versions and activation status"
+msgstr ""
+
+#: includes/class-videowhisper-connect.php:122
+msgid "All installed WordPress plugins and the active theme, including versions and activation status"
+msgstr ""
+
+#: includes/class-videowhisper-connect.php:122
+msgid "All installed plugins, versions and activation status"
+msgstr ""
+
+#: includes/class-videowhisper-connect.php:124
+msgid "Review support request on VideoWhisper"
+msgstr ""
+
+#: includes/class-videowhisper-connect.php:354
 msgid "Disconnected locally. The provider could not confirm revocation; its limited site session will expire automatically. Contact support if you need it revoked sooner."
 msgstr ""
 
-#: includes/class-videowhisper-connect.php:206
-msgid "Connect to prefill support requests with this site and plugin and find your previous conversations."
+#: includes/class-videowhisper-connect.php:355
+msgid "This plugin works without an account. Connecting for support is free and optional. Get help with recording media for Tutor LMS."
 msgstr ""
 
-#: includes/class-videowhisper-connect.php:207
+#: includes/class-videowhisper-connect.php:356
 msgid "Active trial"
 msgstr ""
 
-#: includes/class-videowhisper-connect.php:208
+#: includes/class-videowhisper-connect.php:357
 msgid "Trial deadline approaching"
 msgstr ""
 
-#: includes/class-videowhisper-connect.php:209
+#: includes/class-videowhisper-connect.php:358
 msgid "Organization trial ended; base plan applies"
 msgstr ""
 
-#: includes/class-videowhisper-connect.php:210
+#: includes/class-videowhisper-connect.php:359
 msgid "Account paused"
 msgstr ""
 
-#: includes/class-videowhisper-connect.php:211
+#: includes/class-videowhisper-connect.php:360
 msgid "Verify this website domain"
 msgstr ""
 
-#: includes/class-videowhisper-connect.php:212
+#: includes/class-videowhisper-connect.php:361
 msgid "Your plan changed; the previous trial no longer applies"
 msgstr ""
 
-#: includes/class-videowhisper-connect.php:213
+#: includes/class-videowhisper-connect.php:362
 msgid "Existing account; no trial restriction"
 msgstr ""
 
-#: includes/class-videowhisper-connect.php:214
+#: includes/class-videowhisper-connect.php:363
 msgid "Status needs review"
 msgstr ""
 
 #. translators: %s: a localized date or time.
-#: includes/class-videowhisper-connect.php:216
+#: includes/class-videowhisper-connect.php:365
 #, php-format
 msgid "Next deadline: %s"
 msgstr ""
 
 #. translators: %s: a localized date or time.
-#: includes/class-videowhisper-connect.php:218
+#: includes/class-videowhisper-connect.php:367
 #, php-format
 msgid "Status checked: %s"
 msgstr ""
 
-#: includes/class-videowhisper-connect.php:219
+#: includes/class-videowhisper-connect.php:368
 msgid "My Accounts"
 msgstr ""
 
-#: includes/class-videowhisper-connect.php:220
+#: includes/class-videowhisper-connect.php:369
 msgid "Upgrade"
 msgstr ""
 
-#: includes/class-videowhisper-connect.php:221
+#: includes/class-videowhisper-connect.php:370
 msgid "Renew / account details"
 msgstr ""
 
-#: includes/class-videowhisper-connect.php:222
-msgid "Contact support"
-msgstr ""
-
-#: includes/class-videowhisper-connect.php:223
-msgid "Name"
-msgstr ""
-
-#: includes/class-videowhisper-connect.php:224
+#: includes/class-videowhisper-connect.php:373
 msgid "Contact email"
 msgstr ""
 
-#: includes/class-videowhisper-connect.php:225
+#: includes/class-videowhisper-connect.php:374
 msgid "Confirmation or login code"
 msgstr ""
 
-#: includes/class-videowhisper-connect.php:226
+#: includes/class-videowhisper-connect.php:375
 msgid "Register with VideoWhisper"
 msgstr ""
 
-#: includes/class-videowhisper-connect.php:227
+#: includes/class-videowhisper-connect.php:376
+msgid "Connect with this code"
+msgstr ""
+
+#: includes/class-videowhisper-connect.php:377
 msgid "Email me a login code"
 msgstr ""
 
-#: includes/class-videowhisper-connect.php:228
+#: includes/class-videowhisper-connect.php:378
 msgid "Confirm connection"
 msgstr ""
 
-#: includes/class-videowhisper-connect.php:229
+#: includes/class-videowhisper-connect.php:379
 msgid "I agree to connect to VideoWhisper CRM and send this site URL, plugin identity and my submitted contact details to consult.videowhisper.com. Connecting is optional and does not grant paid services automatically."
 msgstr ""
 
-#: includes/class-videowhisper-connect.php:230
+#: includes/class-videowhisper-connect.php:380
 msgid "Save consent and refresh status"
 msgstr ""
 
-#: includes/class-videowhisper-connect.php:231
+#: includes/class-videowhisper-connect.php:381
 msgid "Verify domain"
 msgstr ""
 
-#: includes/class-videowhisper-connect.php:232
+#: includes/class-videowhisper-connect.php:382
 msgid "Disconnect this plugin"
 msgstr ""
 
-#: includes/class-videowhisper-connect.php:233
+#: includes/class-videowhisper-connect.php:383
 msgid "The connection action could not be completed. Check the connection details, code or provider configuration, then retry. Existing credentials were retained."
 msgstr ""
 
-#: includes/class-videowhisper-connect.php:234
+#: includes/class-videowhisper-connect.php:384
 msgid "Connection can provide support with site and plugin details already filled in. Eligible website accounts can review a temporary Pro offer when VideoWhisper has configured one for this product. No paid plugin is installed automatically, and this plugin remains usable without connecting."
 msgstr ""
 
-#: includes/class-videowhisper-connect.php:235
+#: includes/class-videowhisper-connect.php:385
 msgid "Privacy policy"
 msgstr ""
 
-#: includes/class-videowhisper-connect.php:236
+#: includes/class-videowhisper-connect.php:386
 msgid "Terms"
 msgstr ""
 
-#: includes/class-videowhisper-connect.php:271
+#: includes/class-videowhisper-connect.php:407
 msgid "Connection proof rejected."
 msgstr ""
 
 #. translators: %1$d: days until the next deadline.
-#: includes/class-videowhisper-connect.php:328
+#: includes/class-videowhisper-connect.php:464
 #, php-format
 msgid "%1$d day remains until the next deadline."
 msgid_plural "%1$d days remain until the next deadline."
 msgstr[0] ""
 msgstr[1] ""
 
+#: includes/class-videowhisper-connect.php:504
+msgid "Connect to VideoWhisper"
+msgstr ""
+
 #. translators: %1$s: product name.
-#: includes/class-videowhisper-connect.php:420
+#: includes/class-videowhisper-connect.php:508
 #, php-format
 msgid "%1$s: The Updater account changed. Confirm the current account to reconnect this plugin."
 msgstr ""
 
-#: includes/class-videowhisper-connect.php:426
+#: includes/class-videowhisper-connect.php:514
 msgid "This CRM has not enabled connections for this product. You can still use the support portal."
 msgstr ""
 
-#: includes/class-videowhisper-connect.php:427
+#: includes/class-videowhisper-connect.php:515
 msgid "The registration form is unavailable. Try again or open VideoWhisper support."
 msgstr ""
 
-#: includes/class-videowhisper-connect.php:428
+#: includes/class-videowhisper-connect.php:516
 msgid "The registration form changed. Load the latest version before continuing."
 msgstr ""
 
-#: includes/class-videowhisper-connect.php:433
+#: includes/class-videowhisper-connect.php:521
 msgid "Sign in to support"
 msgstr ""
 
-#: includes/class-videowhisper-connect.php:447
-msgid "Use the connected Updater account"
+#: includes/class-videowhisper-connect.php:527
+msgid "What does a free connection include?"
 msgstr ""
 
-#: includes/class-videowhisper-connect.php:447
-msgid "VideoWhisper Updater has verified this website. You can use that account without requesting another email code."
+#: includes/class-videowhisper-connect.php:527
+msgid "Get help with your site and find earlier support requests. Connecting does not unlock plugin features or buy a plan."
 msgstr ""
 
-#: includes/class-videowhisper-connect.php:450
-msgid "I use this plugin and want to share its identity and this website’s URL with VideoWhisper CRM for support."
+#: includes/class-videowhisper-connect.php:527
+msgid "Where available, you can separately choose a free streaming trial or free relay hosting for managing multiple sites. Check the service limits and duration before signing up. Premium tools for AI-assisted WordPress management, optimization and security are separate products."
 msgstr ""
 
-#: includes/class-videowhisper-connect.php:450
-msgid "Connect with Updater"
+#: includes/class-videowhisper-connect.php:533
+msgid "Bonus"
 msgstr ""
 
-#: includes/class-videowhisper-connect.php:451
-msgid "Connect by email instead"
-msgstr ""
-
-#: includes/class-videowhisper-connect.php:476
-msgid "Check your email"
-msgstr ""
-
-#: includes/class-videowhisper-connect.php:476
-msgid "Enter the most recent code from VideoWhisper. Check your spam folder if it has not arrived. To request another code or use a different address, start again."
-msgstr ""
-
-#: includes/class-videowhisper-connect.php:480
-msgid "Start again"
-msgstr ""
-
-#: includes/class-videowhisper-connect.php:484
-msgid "Connect an existing VideoWhisper contact"
-msgstr ""
-
-#: includes/class-videowhisper-connect.php:490
-msgid "Create a new VideoWhisper contact"
-msgstr ""
-
-#: includes/class-videowhisper-connect.php:496
-msgid "Load the registration form from VideoWhisper CRM. This step sends only the product identifier."
-msgstr ""
-
-#: includes/class-videowhisper-connect.php:496
-msgid "Reload registration form"
-msgstr ""
-
-#: includes/class-videowhisper-connect.php:496
-msgid "Load registration form"
-msgstr ""
-
-#: includes/class-videowhisper-connect.php:550
-msgid "Read the registration terms"
-msgstr ""
-
-#: includes/class-videowhisper-connect.php:552
-msgid "I accept the registration terms."
-msgstr ""
-
-#: includes/class-videowhisper-connect.php:566
-msgid "Select an option"
-msgstr ""
-
-#: includes/class-videowhisper-connect.php:602
-msgid "Support and conversations"
-msgstr ""
-
-#: includes/class-videowhisper-connect.php:603
-msgid "View previous conversations"
-msgstr ""
-
-#: includes/class-videowhisper-connect.php:607
-msgid "Details to share with support"
-msgstr ""
-
-#: includes/class-videowhisper-connect.php:607
-msgid "The request starts with this website’s URL and the originating plugin. Review your details on VideoWhisper before sending the request."
-msgstr ""
-
-#: includes/class-videowhisper-connect.php:608
-msgid "VideoWhisper plugins, versions and activation status"
-msgstr ""
-
-#: includes/class-videowhisper-connect.php:609
-msgid "All installed WordPress plugins and the active theme, including versions and activation status"
-msgstr ""
-
-#: includes/class-videowhisper-connect.php:610
-msgid "Review support request on VideoWhisper"
-msgstr ""
-
-#: includes/class-videowhisper-connect.php:612
-msgid "Sign in and contact support"
-msgstr ""
-
-#. translators: %1$s: current website account plan.
-#: includes/class-videowhisper-connect.php:624
-#, php-format
-msgid "Website account plan: %1$s"
-msgstr ""
-
-#. translators: %1$s: localized date of the account deadline.
-#: includes/class-videowhisper-connect.php:627
-#, php-format
-msgid "Account deadline: %1$s"
-msgstr ""
-
-#: includes/class-videowhisper-connect.php:635
+#: includes/class-videowhisper-connect.php:534
+#: includes/class-videowhisper-connect.php:848
 msgid "Downloads"
 msgstr ""
 
-#: includes/class-videowhisper-connect.php:636
-msgid "Sign in to VideoWhisper Downloads to review and download VideoWhisper Updater. Install and connect the Updater on this website to access Pro plugins included with your plan or trial."
+#: includes/class-videowhisper-connect.php:545
+msgid "Connected account"
 msgstr ""
 
-#: includes/class-videowhisper-connect.php:637
-msgid "Open VideoWhisper Downloads"
+#. translators: %s: localized date of the account deadline.
+#: includes/class-videowhisper-connect.php:549
+#, php-format
+msgid "Account deadline: %s"
 msgstr ""
 
+#: includes/class-videowhisper-connect.php:562
+msgid "Disconnecting stops this plugin from using the connection. Other plugins and the provider account stay in place."
+msgstr ""
+
+#: includes/class-videowhisper-connect.php:622
 #: includes/class-videowhisper-connect.php:640
-msgid "Bonus Pro trial"
+msgid "Connection method"
+msgstr ""
+
+#: includes/class-videowhisper-connect.php:622
+msgid "VideoWhisper Updater"
+msgstr ""
+
+#: includes/class-videowhisper-connect.php:623
+msgid "Contact"
+msgstr ""
+
+#: includes/class-videowhisper-connect.php:623
+msgid "Contact details unavailable for this connection."
+msgstr ""
+
+#: includes/class-videowhisper-connect.php:624
+msgid "Website"
+msgstr ""
+
+#: includes/class-videowhisper-connect.php:625
+msgid "Website account"
+msgstr ""
+
+#: includes/class-videowhisper-connect.php:625
+msgid "No account name supplied for this site."
+msgstr ""
+
+#: includes/class-videowhisper-connect.php:627
+msgid "Website plan"
+msgstr ""
+
+#: includes/class-videowhisper-connect.php:630
+msgid "Organization plan"
 msgstr ""
 
 #: includes/class-videowhisper-connect.php:642
-msgid "An offer appears here when this product and website account qualify. Verify your website to check eligibility."
+msgid "Updater"
+msgstr ""
+
+#: includes/class-videowhisper-connect.php:650
+msgid "Use the connected Updater account"
+msgstr ""
+
+#: includes/class-videowhisper-connect.php:652
+msgid "Use the account already verified for this site without another email code. This replaces any pending email request for this plugin."
+msgstr ""
+
+#: includes/class-videowhisper-connect.php:656
+msgid "I agree to share this website URL and plugin identity with VideoWhisper using the connected Updater account."
+msgstr ""
+
+#: includes/class-videowhisper-connect.php:657
+msgid "Connect with Updater"
+msgstr ""
+
+#: includes/class-videowhisper-connect.php:659
+msgid "Set up VideoWhisper Updater"
+msgstr ""
+
+#: includes/class-videowhisper-connect.php:660
+msgid "You can connect by email without installing anything else. To reuse an account across plugins, download VideoWhisper Updater, install and activate it under Plugins, then open its Connect tab and verify this website. Return here to choose the account."
+msgstr ""
+
+#: includes/class-videowhisper-connect.php:662
+msgid "Open Updater settings"
+msgstr ""
+
+#: includes/class-videowhisper-connect.php:664
+msgid "Get VideoWhisper Updater"
+msgstr ""
+
+#: includes/class-videowhisper-connect.php:674
+msgid "Check your email"
+msgstr ""
+
+#: includes/class-videowhisper-connect.php:674
+msgid "Allow a minute or two for delivery. Check your spam or junk folder and use the latest code."
+msgstr ""
+
+#: includes/class-videowhisper-connect.php:679
+msgid "Start again or change email"
+msgstr ""
+
+#: includes/class-videowhisper-connect.php:687
+msgid "Existing VideoWhisper contact"
+msgstr ""
+
+#: includes/class-videowhisper-connect.php:692
+msgid "Already have a code?"
+msgstr ""
+
+#: includes/class-videowhisper-connect.php:702
+msgid "Load the registration form from VideoWhisper CRM. This step sends only the product identifier."
+msgstr ""
+
+#: includes/class-videowhisper-connect.php:702
+msgid "Reload registration form"
+msgstr ""
+
+#: includes/class-videowhisper-connect.php:702
+msgid "Load registration form"
+msgstr ""
+
+#: includes/class-videowhisper-connect.php:762
+msgid "Read the registration terms"
+msgstr ""
+
+#: includes/class-videowhisper-connect.php:764
+msgid "I accept the registration terms."
+msgstr ""
+
+#: includes/class-videowhisper-connect.php:778
+msgid "Select at least one option."
+msgstr ""
+
+#: includes/class-videowhisper-connect.php:786
+msgid "Select an option"
+msgstr ""
+
+#: includes/class-videowhisper-connect.php:820
+msgid "Support and conversations"
+msgstr ""
+
+#: includes/class-videowhisper-connect.php:821
+msgid "View previous conversations"
+msgstr ""
+
+#: includes/class-videowhisper-connect.php:827
+msgid "Sign in and contact support"
+msgstr ""
+
+#: includes/class-videowhisper-connect.php:849
+msgid "Sign in to VideoWhisper Downloads to review and download VideoWhisper Updater. Install and connect the Updater on this website to access Pro plugins included with your plan or trial."
+msgstr ""
+
+#: includes/class-videowhisper-connect.php:850
+msgid "Open VideoWhisper Downloads"
+msgstr ""
+
+#: includes/class-videowhisper-connect.php:856
+msgid "Bonus Pro trial"
+msgstr ""
+
+#: includes/class-videowhisper-connect.php:858
+msgid "No bonus is available for this connection right now. Check the Account tab for site verification and plan status."
 msgstr ""
 
 #. translators: 1: bonus plan, 2: trial duration in days, 3: current or free registration plan.
-#: includes/class-videowhisper-connect.php:646
+#: includes/class-videowhisper-connect.php:862
 #, php-format
 msgid "%1$s offers %2$d days of Pro access for this website. The base account plan is %3$s."
 msgstr ""
 
-#: includes/class-videowhisper-connect.php:648
+#: includes/class-videowhisper-connect.php:864
 msgid "The bonus is free and does not convert to a paid subscription."
 msgstr ""
 
 #. translators: %1$s: list of plugin names.
-#: includes/class-videowhisper-connect.php:653
+#: includes/class-videowhisper-connect.php:869
 #, php-format
 msgid "Included downloads: %1$s"
 msgstr ""
 
-#: includes/class-videowhisper-connect.php:657
+#: includes/class-videowhisper-connect.php:873
 msgid "Accepting this offer will create a new free account for this website."
 msgstr ""
 
-#: includes/class-videowhisper-connect.php:659
+#: includes/class-videowhisper-connect.php:875
 msgid "At the end of the bonus, the account returns to its base plan and any remaining base trial time resumes."
 msgstr ""
 
-#: includes/class-videowhisper-connect.php:659
+#: includes/class-videowhisper-connect.php:875
 msgid "At the end of the bonus, the account pauses."
 msgstr ""
 
-#: includes/class-videowhisper-connect.php:662
+#: includes/class-videowhisper-connect.php:878
 msgid "I approve applying this bonus plan to the website account."
 msgstr ""
 
-#: includes/class-videowhisper-connect.php:662
+#: includes/class-videowhisper-connect.php:878
 msgid "Activate bonus trial"
+msgstr ""
+
+#: includes/class-videowhisper-connect.php:948
+msgid "To request a new email, start again with your address."
+msgstr ""
+
+#: includes/class-videowhisper-connect.php:952
+msgid "Please wait a full minute between requests, then try again."
+msgstr ""
+
+#: includes/class-videowhisper-connect.php:953
+msgid "We could not confirm delivery. Check your inbox or try again in a minute."
+msgstr ""
+
+#: includes/class-videowhisper-connect.php:954
+msgid "Another email was requested. Use the code from the latest message."
+msgstr ""
+
+#: includes/class-videowhisper-connect.php:964
+msgid "Resend code"
+msgstr ""
+
+#: includes/class-videowhisper-connect.php:964
+msgid "Available once a minute for 15 minutes."
 msgstr ""

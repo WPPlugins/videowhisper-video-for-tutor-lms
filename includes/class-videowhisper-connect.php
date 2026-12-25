@@ -1,8 +1,8 @@
 <?php
 /**
- * Built-in VideoWhisper CRM connection.
- * Generated from the shared Connect library d1740c6fa9e0.
- * Source tooling and update instructions are in tools/crm-connect.
+ * Built-in VideoWhisper CRM contact and Bonus Pro workflow.
+ * Generated from wordpress/tools/connect, revision 04604729a916.
+ * Source tooling and update instructions are in tools/connect.
  *
  * @package VideoWhisper
  */
@@ -18,7 +18,176 @@ use WP_REST_Response;
 
 defined( 'ABSPATH' ) || exit;
 
+/** Shared CRM transport and native WordPress Connect controls. */
+trait ConnectCore {
+    private static function provider(): string {
+        return 'https://consult.videowhisper.com';
+    }
+
+    /** The adapter supplies only its fixed CRM routes. Credentials stay server-side. */
+    private static function provider_json( string $route, ?array $payload, int $timeout, array $headers = array() ): array {
+        $url = self::provider() . '/wp-json/video-live-support/v1/' . $route;
+        $arguments = array(
+            'timeout' => $timeout,
+            'redirection' => 0,
+            'limit_response_size' => 262144,
+            'headers' => array( 'Content-Type' => 'application/json' ) + $headers,
+        );
+        if ( null === $payload ) {
+            $response = wp_safe_remote_get( $url, $arguments );
+        } else {
+            $arguments['body'] = wp_json_encode( $payload );
+            if ( ! is_string( $arguments['body'] ) ) throw new \RuntimeException( 'provider' );
+            $response = wp_safe_remote_post( $url, $arguments );
+        }
+        if ( is_wp_error( $response ) ) throw new \RuntimeException( 'network' );
+
+        return array( wp_remote_retrieve_response_code( $response ), json_decode( wp_remote_retrieve_body( $response ), true ) );
+    }
+
+    private static function connect_post( string $nonce ): array {
+        if ( ! current_user_can( 'manage_options' ) ) wp_die( esc_html__( 'You cannot manage this connection.', 'videowhisper-video-for-tutor-lms' ), '', array( 'response' => 403 ) );
+        $method = isset( $_SERVER['REQUEST_METHOD'] ) && is_string( $_SERVER['REQUEST_METHOD'] ) ? sanitize_key( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) : '';
+        if ( 'post' !== $method ) wp_die( esc_html__( 'POST is required.', 'videowhisper-video-for-tutor-lms' ), '', array( 'response' => 405 ) );
+        check_admin_referer( $nonce );
+        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Workflow handlers validate their fields before use.
+        return wp_unslash( $_POST );
+    }
+
+    /** Native admin-post form. The contact adapter has a shared legacy action selector. */
+    private static function form_start( string $action, string $operation, string $nonce, string $product = '' ): string {
+        $plugin = $product ? '<input type="hidden" name="plugin" value="' . esc_attr( $product ) . '">' : '';
+        return '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="' . esc_attr( $action ) . '">' . $plugin . '<input type="hidden" name="operation" value="' . esc_attr( $operation ) . '">' . wp_nonce_field( $nonce, '_wpnonce', true, false );
+    }
+
+    private static function connect_query( string $key ): string {
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Selection of a read-only admin view.
+        return isset( $_GET[ $key ] ) && is_string( $_GET[ $key ] ) ? sanitize_key( wp_unslash( $_GET[ $key ] ) ) : '';
+    }
+
+    private static function connect_styles( string $slug, string $page, string $file ): void {
+        add_action( 'admin_enqueue_scripts', static function () use ( $slug, $page, $file ) {
+            $query = array();
+            wp_parse_str( wp_parse_url( $page, PHP_URL_QUERY ) ?? '', $query );
+            if ( current_user_can( 'manage_options' ) && self::connect_query( 'page' ) === ( $query['page'] ?? '' ) ) {
+                wp_enqueue_style( $slug . '-connect', plugins_url( $file, __FILE__ ), array(), '04604729a916' );
+            }
+        } );
+    }
+
+    private static function navigation( string $base, string $key, string $selected, string $title, array $tabs ): void {
+        echo '<nav class="nav-tab-wrapper" aria-label="' . esc_attr( $title ) . '">';
+        foreach ( $tabs as $value => $label ) {
+            $active = $value === $selected;
+            $url = $value ? add_query_arg( $key, $value, $base ) : $base;
+            echo '<a class="nav-tab ' . esc_attr( $active ? 'nav-tab-active' : '' ) . '" href="' . esc_url( $url ) . '"';
+            if ( $active ) echo ' aria-current="page"';
+            echo '>' . esc_html( $label ) . '</a>';
+        }
+        echo '</nav>';
+    }
+
+    private static function workflow_tabs( string $base, bool $support ): void {
+        self::navigation( $base, 'connect_view', $support ? 'support' : '', __( 'VideoWhisper connection', 'videowhisper-video-for-tutor-lms' ), array(
+            '' => __( 'Account', 'videowhisper-video-for-tutor-lms' ), 'support' => __( 'Support', 'videowhisper-video-for-tutor-lms' ),
+        ) );
+    }
+
+    private static function contact_navigation( string $base, string $selected ): void {
+        self::navigation( $base, 'contact', $selected, __( 'Contact options', 'videowhisper-video-for-tutor-lms' ), array(
+            'existing' => __( 'Existing contact', 'videowhisper-video-for-tutor-lms' ), 'new' => __( 'New contact', 'videowhisper-video-for-tutor-lms' ),
+        ) );
+    }
+
+    private static function contact_inputs( string $slug, bool $name = false, bool $code = false ): void {
+        $prefix = $slug . ( $code ? '-code-' : '-contact-' );
+        echo '<table class="form-table" role="presentation"><tbody>';
+        if ( $name ) echo '<tr><th scope="row"><label for="' . esc_attr( $prefix . 'name' ) . '">' . esc_html__( 'Name', 'videowhisper-video-for-tutor-lms' ) . '</label></th><td><input class="regular-text" id="' . esc_attr( $prefix . 'name' ) . '" name="name" minlength="3" maxlength="100" autocomplete="name" required></td></tr>';
+        echo '<tr><th scope="row"><label for="' . esc_attr( $prefix . 'email' ) . '">' . esc_html__( 'Email', 'videowhisper-video-for-tutor-lms' ) . '</label></th><td><input class="regular-text" id="' . esc_attr( $prefix . 'email' ) . '" type="email" name="email" autocomplete="email" maxlength="200" required></td></tr>';
+        if ( $code ) echo '<tr><th scope="row"><label for="' . esc_attr( $prefix . 'pin' ) . '">' . esc_html__( 'PIN or login code', 'videowhisper-video-for-tutor-lms' ) . '</label></th><td><input id="' . esc_attr( $prefix . 'pin' ) . '" name="pin" type="password" autocomplete="one-time-code" maxlength="128" required></td></tr>';
+        echo '</tbody></table>';
+    }
+
+    private static function policy_links( string $slug ): void {
+        $support = add_query_arg( array( 'Website' => home_url( '/' ), 'Plugin' => $slug ), self::provider() . '/' );
+        echo '<footer class="vws-connect-footer"><a href="https://www.videowhisper.com/view.php?p=Terms+of+Use" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Provider terms', 'videowhisper-video-for-tutor-lms' ) . '</a><a href="https://www.videowhisper.com/view.php?p=Privacy+Policy" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Provider privacy policy', 'videowhisper-video-for-tutor-lms' ) . '</a><a href="' . esc_url( $support ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Contact support', 'videowhisper-video-for-tutor-lms' ) . '</a></footer>';
+    }
+
+    private static function support_fields( string $slug, bool $theme ): void {
+        $id = $slug . '-support-message';
+        echo '<p>' . esc_html__( 'Review the assigned department, its fields and the details you selected before sending the request in VideoWhisper.', 'videowhisper-video-for-tutor-lms' ) . '</p>';
+        echo '<table class="form-table" role="presentation"><tbody><tr><th scope="row"><label for="' . esc_attr( $id ) . '">' . esc_html__( 'Message', 'videowhisper-video-for-tutor-lms' ) . '</label></th><td><textarea class="large-text" id="' . esc_attr( $id ) . '" name="message" rows="6" maxlength="10000"></textarea></td></tr>';
+        echo '<tr><th scope="row">' . esc_html__( 'Optional site details', 'videowhisper-video-for-tutor-lms' ) . '</th><td><fieldset class="vws-connect-choices"><legend class="screen-reader-text">' . esc_html__( 'Optional site details', 'videowhisper-video-for-tutor-lms' ) . '</legend>';
+        echo '<label><input type="checkbox" name="videowhisper_plugins" value="1"> ' . esc_html__( 'VideoWhisper plugins, versions and activation status', 'videowhisper-video-for-tutor-lms' ) . '</label>';
+        $all = $theme ? __( 'All installed WordPress plugins and the active theme, including versions and activation status', 'videowhisper-video-for-tutor-lms' ) : __( 'All installed plugins, versions and activation status', 'videowhisper-video-for-tutor-lms' );
+        echo '<label><input type="checkbox" name="all_plugins" value="1"> ' . esc_html( $all ) . '</label></fieldset></td></tr></tbody></table>';
+        echo '<button type="submit" class="button button-primary">' . esc_html__( 'Review support request on VideoWhisper', 'videowhisper-video-for-tutor-lms' ) . '</button></form>';
+    }
+
+    private static function support_payload( array $input, string $slug, bool $include_theme ): array {
+        $message = $input['message'] ?? '';
+        if ( ! is_string( $message ) || strlen( $message ) > 10000 ) throw new \RuntimeException( 'support_message' );
+        $body = array( 'message' => sanitize_textarea_field( $message ) );
+        $all = '1' === ( $input['all_plugins'] ?? '' );
+        if ( ! $all && '1' !== ( $input['videowhisper_plugins'] ?? '' ) ) return $body;
+
+        require_once ABSPATH . 'wp-admin/includes/plugin.php';
+        $inventory = array();
+        foreach ( get_plugins() as $file => $plugin ) {
+            $directory = dirname( $file );
+            $vendor = $directory === $slug || str_starts_with( $directory, 'videowhisper-' ) ||
+                false !== stripos( wp_strip_all_tags( $plugin['Author'] ?? '' ) . ' ' . ( $plugin['AuthorURI'] ?? '' ), 'videowhisper' );
+            if ( ! $all && ! $vendor ) continue;
+            $status = is_plugin_active_for_network( $file ) ? 'network-active' : ( is_plugin_active( $file ) ? 'active' : 'inactive' );
+            $inventory[] = self::inventory_row( $plugin['Name'], $plugin['Version'], $status );
+        }
+        if ( count( $inventory ) > 300 ) throw new \RuntimeException( 'support_inventory_limit' );
+        if ( $inventory ) $body[ $all ? 'all_plugins' : 'videowhisper_plugins' ] = $inventory;
+        if ( $all && $include_theme ) {
+            $theme = wp_get_theme();
+            $body['theme'] = array( self::inventory_row( $theme->get( 'Name' ), $theme->get( 'Version' ), 'active' ) );
+        }
+        if ( strlen( wp_json_encode( $body ) ) > 60000 ) throw new \RuntimeException( 'support_inventory_limit' );
+        return $body;
+    }
+
+    private static function inventory_row( string $name, string $version, string $status ): array {
+        return array(
+            'name' => wp_check_invalid_utf8( substr( sanitize_text_field( $name ), 0, 180 ), true ),
+            'version' => wp_check_invalid_utf8( substr( sanitize_text_field( $version ), 0, 60 ), true ),
+            'status' => $status,
+        );
+    }
+
+    /** A modern draft is restricted to one fixed origin, path, query and fragment. */
+    private static function modern_review_url( $url ): string {
+        $prefix = self::provider() . '/?vws_support_review=1#vws-draft=';
+        if ( ! is_string( $url ) || ! str_starts_with( $url, $prefix ) ||
+            ! preg_match( '/\A[a-f0-9]{64}\z/', substr( $url, strlen( $prefix ) ) ) ) {
+            throw new \RuntimeException( 'support_link' );
+        }
+        return $url;
+    }
+
+    /** Call only with a destination already validated by the adapter. */
+    private static function redirect_review( string $url ): void {
+        nocache_headers();
+        header( 'Referrer-Policy: no-referrer' );
+        $allow = static fn( $hosts ) => array_merge( $hosts, array( wp_parse_url( self::provider(), PHP_URL_HOST ) ) );
+        add_filter( 'allowed_redirect_hosts', $allow );
+        try {
+            wp_safe_redirect( $url, 303 );
+        } finally {
+            remove_filter( 'allowed_redirect_hosts', $allow );
+        }
+        exit;
+    }
+}
+
+
 final class CRM_Connection {
+	use ConnectCore;
+
 	private const PRODUCT = 'videowhisper-video-for-tutor-lms';
 	private const PRODUCT_NAME = 'Video for Tutor LMS';
 	private const CONNECT_PAGE = 'admin.php?page=videowhisper-tutor-lms&tab=connect';
@@ -30,6 +199,7 @@ final class CRM_Connection {
 	private const FIRST_USED = 'videowhisper_connect_first_videowhisper_video_for_tutor_lms';
 	private const REMINDER = 'videowhisper_connect_reminder_videowhisper-video-for-tutor-lms';
 	public static function boot( ?string $plugin_file = null ): void {
+		self::connect_styles( self::PRODUCT, self::CONNECT_PAGE, 'class-videowhisper-connect.css' );
 		if ( null === $plugin_file ) {
 			add_action( 'after_switch_theme', array( __CLASS__, 'record_first_use' ) );
 		} else {
@@ -39,7 +209,6 @@ final class CRM_Connection {
 		add_action( 'admin_init', array( __CLASS__, 'maybe_schedule_refresh' ) );
 		add_action( 'admin_init', array( __CLASS__, 'redirect_legacy_page' ) );
 		add_action( 'admin_menu', array( __CLASS__, 'register_legacy_routes' ), 30 );
-		add_action( 'admin_notices', array( __CLASS__, 'reminder' ) );
 		add_action( 'admin_post_' . self::REMINDER, array( __CLASS__, 'save_reminder' ) );
 		add_action( 'admin_post_' . self::ACTION, array( __CLASS__, 'post' ) );
 		add_action( 'admin_post_vws_crm_client', array( __CLASS__, 'legacy_post' ), 0 );
@@ -97,36 +266,6 @@ final class CRM_Connection {
 		return 'videowhisper_connect_notice_' . self::PRODUCT . '_' . get_current_blog_id();
 	}
 
-	public static function reminder(): void {
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only screen selection.
-		$page = isset( $_GET['page'] ) && is_string( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only screen selection.
-		$tab = isset( $_GET['tab'] ) && is_string( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : '';
-		if ( ! current_user_can( 'manage_options' ) || self::SCREEN !== $page || 'connect' === $tab ) {
-			return;
-		}
-		$since = (int) get_option( self::FIRST_USED );
-		$hidden_until = (int) get_user_meta( get_current_user_id(), self::reminder_key(), true );
-		$data = self::data();
-		if ( ! $since || $since > time() - DAY_IN_SECONDS || -1 === $hidden_until || $hidden_until > time() ||
-			! empty( $data['connected_before'] ) || ! empty( $data['connection_token'] ) ) {
-			return;
-		}
-		$choices = array(
-			'day' => __( 'Remind me tomorrow', 'videowhisper-video-for-tutor-lms' ),
-			'week' => __( 'Remind me in a week', 'videowhisper-video-for-tutor-lms' ),
-			'forever' => __( 'Dismiss permanently', 'videowhisper-video-for-tutor-lms' ),
-		);
-		echo '<div class="notice notice-info"><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="' . esc_attr( self::REMINDER ) . '">';
-		wp_nonce_field( self::REMINDER );
-		/* translators: %1$s: product name. */
-		echo '<p>' . esc_html( sprintf( __( '%1$s: Connect to prefill support requests.', 'videowhisper-video-for-tutor-lms' ), self::PRODUCT_NAME ) ) .
-			' <a href="' . esc_url( admin_url( self::CONNECT_PAGE ) ) . '">' . esc_html__( 'Open Connect', 'videowhisper-video-for-tutor-lms' ) . '</a>';
-		foreach ( $choices as $choice => $label ) {
-			echo ' <span aria-hidden="true">·</span> <button type="submit" class="button-link" name="period" value="' . esc_attr( $choice ) . '">' . esc_html( $label ) . '</button>';
-		}
-		echo '</p></form></div>';
-	}
 
 	public static function save_reminder(): void {
 		if ( ! current_user_can( 'manage_options' ) || 'POST' !== self::request_method() ) {
@@ -158,8 +297,8 @@ final class CRM_Connection {
 		}
 	}
 
-	public static function redirect_to_connect(): void {
-		wp_safe_redirect( admin_url( self::CONNECT_PAGE ), 303 );
+	public static function redirect_to_connect( array $query = array() ): void {
+		wp_safe_redirect( add_query_arg( $query, admin_url( self::CONNECT_PAGE ) ), 303 );
 		exit;
 	}
 
@@ -207,12 +346,13 @@ final class CRM_Connection {
 		}
 		return true;
 	}
-	private static function form( array $a, string $operation ) {
-		return '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="' . esc_attr( self::ACTION ) . '"><input type="hidden" name="plugin" value="' . esc_attr( $a['slug'] ) . '"><input type="hidden" name="operation" value="' . esc_attr( $operation ) . '">' . wp_nonce_field( 'vws_crm_client_' . $a['slug'], '_wpnonce', true, false ); }
+	private static function form( array $adapter, string $operation ): string {
+		return self::form_start( self::ACTION, $operation, 'vws_crm_client_' . $adapter['slug'], $adapter['slug'] );
+	}
 	private static function labels(): array {
 		return array(
 		'disconnect_info'       => __( 'Disconnected locally. The provider could not confirm revocation; its limited site session will expire automatically. Contact support if you need it revoked sooner.', 'videowhisper-video-for-tutor-lms' ),
-		'intro'                 => __( 'Connect to prefill support requests with this site and plugin and find your previous conversations.', 'videowhisper-video-for-tutor-lms' ),
+		'intro'                 => __( 'This plugin works without an account. Connecting for support is free and optional. Get help with recording media for Tutor LMS.', 'videowhisper-video-for-tutor-lms' ),
 		'active'                => __( 'Active trial', 'videowhisper-video-for-tutor-lms' ),
 		'warning'               => __( 'Trial deadline approaching', 'videowhisper-video-for-tutor-lms' ),
 		'trial_ended'           => __( 'Organization trial ended; base plan applies', 'videowhisper-video-for-tutor-lms' ),
@@ -233,6 +373,7 @@ final class CRM_Connection {
 		'email'                 => __( 'Contact email', 'videowhisper-video-for-tutor-lms' ),
 		'pin'                   => __( 'Confirmation or login code', 'videowhisper-video-for-tutor-lms' ),
 		'register'              => __( 'Register with VideoWhisper', 'videowhisper-video-for-tutor-lms' ),
+		'code_login'            => __( 'Connect with this code', 'videowhisper-video-for-tutor-lms' ),
 		'login'                 => __( 'Email me a login code', 'videowhisper-video-for-tutor-lms' ),
 		'confirm'               => __( 'Confirm connection', 'videowhisper-video-for-tutor-lms' ),
 		'consent'               => __( 'I agree to connect to VideoWhisper CRM and send this site URL, plugin identity and my submitted contact details to consult.videowhisper.com. Connecting is optional and does not grant paid services automatically.', 'videowhisper-video-for-tutor-lms' ),
@@ -246,29 +387,15 @@ final class CRM_Connection {
 		);
 	}
 
-	private static function provider() {
-		return 'https://consult.videowhisper.com'; }
 	private static function request( string $route, array $body ) {
-		$response = wp_safe_remote_post(
-			self::provider() . '/wp-json/video-live-support/v1/' . $route,
-			array(
-				'timeout'             => 15,
-				'redirection'         => 0,
-				'limit_response_size' => 262144,
-				'headers'             => array( 'Content-Type' => 'application/json' ),
-				'body'                => wp_json_encode( $body ),
-			)
-		);
-		if ( is_wp_error( $response ) ) {
-			throw new RuntimeException( 'network' ); }
-		$data = json_decode( wp_remote_retrieve_body( $response ), true );
-		if ( 'connection/registration-form' === $route && 404 === wp_remote_retrieve_response_code( $response ) ) {
+		list( $status, $data ) = self::provider_json( $route, $body, 15 );
+		if ( 'connection/registration-form' === $route && 404 === $status ) {
 			throw new RuntimeException( 'registration_unavailable' );
 		}
 		if ( 'remote/register' === $route && 'vws_registration_changed' === ( $data['code'] ?? '' ) ) {
 			throw new RuntimeException( 'registration_changed' );
 		}
-		if ( 200 !== wp_remote_retrieve_response_code( $response ) || ! is_array( $data ) || isset( $data['error'] ) || isset( $data['code'] ) ) {
+		if ( 200 !== $status || ! is_array( $data ) || isset( $data['error'] ) || isset( $data['code'] ) ) {
 			throw new RuntimeException( 'provider' ); }
 		if ( ( str_ends_with( $route, '/status' ) || str_ends_with( $route, '/verify' ) || 'connection/bonus' === $route ) && ! self::valid_status( $data ) ) {
 			throw new RuntimeException( 'provider_shape' ); }
@@ -339,63 +466,15 @@ final class CRM_Connection {
 
 	/** Read the verified Updater identity without exposing it in HTML or browser requests. */
 	private static function updater(): array {
-		if ( ! class_exists( 'VW_Updater_Entitlements' ) || ! class_exists( 'VW_Updater_Settings' ) || untrailingslashit( VW_Updater_Settings::get_remote_url() ) !== self::provider() ) {
+		if ( ! is_callable( array( 'VW_Updater_Entitlements', 'download_credentials' ) ) || ! is_callable( array( 'VW_Updater_Settings', 'get_remote_url' ) ) || untrailingslashit( VW_Updater_Settings::get_remote_url() ) !== self::provider() ) {
 			return array();
 		}
-		return VW_Updater_Entitlements::download_credentials();
+		$identity = VW_Updater_Entitlements::download_credentials();
+		return is_array( $identity ) && ! empty( $identity['pro_account_id'] ) && ! empty( $identity['pro_credential'] ) ? $identity : array();
 	}
 
 	private static function updater_binding( array $identity ): string {
 		return $identity ? hash( 'sha256', wp_json_encode( $identity ) ) : '';
-	}
-
-	/** Make only administrator-selected names, versions and activation states available to the provider. */
-	private static function diagnostics( array $selected ): array {
-		$details = array();
-		$vendor = '1' === ( $selected['videowhisper_plugins'] ?? '' );
-		$all = '1' === ( $selected['all_plugins'] ?? '' );
-		if ( $vendor || $all ) {
-			require_once ABSPATH . 'wp-admin/includes/plugin.php';
-			$plugins = get_plugins();
-			if ( $all && count( $plugins ) > 300 ) {
-				throw new RuntimeException( 'support_inventory_limit' );
-			}
-			foreach ( $plugins as $file => $plugin ) {
-				$slug = dirname( $file );
-				$author = wp_strip_all_tags( $plugin['Author'] ?? '' );
-				$ours = self::PRODUCT === $slug || str_starts_with( $slug, 'videowhisper-' ) || 0 === strcasecmp( $author, 'VideoWhisper.com' ) || 0 === strcasecmp( $author, 'VideoWhisper' );
-				if ( ! $all && ! $ours ) {
-					continue;
-				}
-				$item = self::inventory_item(
-					$plugin['Name'],
-					$plugin['Version'],
-					is_plugin_active_for_network( $file ) ? 'network-active' : ( is_plugin_active( $file ) ? 'active' : 'inactive' )
-				);
-				if ( $vendor && $ours ) {
-					$details['videowhisper_plugins'][] = $item;
-				}
-				if ( $all ) {
-					$details['all_plugins'][] = $item;
-				}
-			}
-		}
-		if ( $all ) {
-			$theme = wp_get_theme();
-			$details['theme'] = array( self::inventory_item( $theme->get( 'Name' ), $theme->get( 'Version' ), 'active' ) );
-		}
-		if ( count( $details['videowhisper_plugins'] ?? array() ) > 300 || strlen( wp_json_encode( $details ) ) > 60000 ) {
-			throw new RuntimeException( 'support_inventory_limit' );
-		}
-		return $details;
-	}
-
-	private static function inventory_item( string $name, string $version, string $status ): array {
-		return array(
-			'name' => wp_check_invalid_utf8( substr( sanitize_text_field( $name ), 0, 180 ), true ),
-			'version' => wp_check_invalid_utf8( substr( sanitize_text_field( $version ), 0, 60 ), true ),
-			'status' => $status,
-		);
 	}
 
 	private static function inquiry_url( $url ): string {
@@ -422,8 +501,8 @@ final class CRM_Connection {
 		if ( isset( $d['fingerprint'] ) && ( ! self::valid_token( $current_token ) || hash( 'sha256', $current_token ) !== $d['fingerprint'] ) ) {
 			unset( $d['status'] ); }
 		$labels = $a['labels'];
-		echo '<section class="vws-connect">';
-		echo '<p>' . esc_html( $labels['intro'] ) . '</p>';
+		echo '<section class="vws-connect vws-connect-shell"><h2>' . esc_html__( 'Connect to VideoWhisper', 'videowhisper-video-for-tutor-lms' ) . '</h2>';
+		$connected = self::valid_token( $d['connection_token'] ?? '' );
 		if ( $changed ) {
 			/* translators: %1$s: product name. */
 			echo '<div class="notice notice-warning"><p>' . esc_html( sprintf( __( '%1$s: The Updater account changed. Confirm the current account to reconnect this plugin.', 'videowhisper-video-for-tutor-lms' ), self::PRODUCT_NAME ) ) . '</p></div>';
@@ -443,70 +522,194 @@ final class CRM_Connection {
 			}
 			echo '</p></div>';
 		}
-		if ( ! empty( $d['status'] ) ) {
-			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The local markup builder escapes every dynamic field; identifiers/statuses are typed integers.
-			echo self::status_html( $a, $d['status'] );
-			echo '<p>' . esc_html( sprintf( $labels['checked'], wp_date( 'Y-m-d H:i', (int) ( $d['checked'] ?? 0 ) ) ) ) . '</p>'; }
-		if ( ! empty( $d['connection_token'] ) ) {
-			self::connected_actions( $a, $d );
-		}
-		if ( empty( $d['connection_token'] ) ) {
-			$updater = self::updater();
-			if ( $updater && empty( $d['pending_email'] ) ) {
-				echo '<h2>' . esc_html__( 'Use the connected Updater account', 'videowhisper-video-for-tutor-lms' ) . '</h2><p>' . esc_html__( 'VideoWhisper Updater has verified this website. You can use that account without requesting another email code.', 'videowhisper-video-for-tutor-lms' ) . '</p>';
-				// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Native nonce and escaped HTML from form().
-				echo self::form( $a, 'use_updater' );
-				echo '<p><label><input type="checkbox" name="report_plugin" value="1" required> ' . esc_html__( 'I use this plugin and want to share its identity and this website’s URL with VideoWhisper CRM for support.', 'videowhisper-video-for-tutor-lms' ) . '</label></p><button type="submit" class="button button-primary">' . esc_html__( 'Connect with Updater', 'videowhisper-video-for-tutor-lms' ) . '</button></form>';
-				echo '<details' . ( self::saved_registration() ? ' open' : '' ) . '><summary>' . esc_html__( 'Connect by email instead', 'videowhisper-video-for-tutor-lms' ) . '</summary>';
-			}
-			self::connection_forms( $a, $d );
-			if ( $updater && empty( $d['pending_email'] ) ) {
-				echo '</details>';
-			}
+		if ( ! $connected ) {
+			echo '<p>' . esc_html( $labels['intro'] ) . '</p>';
+			echo '<details><summary>' . esc_html__( 'What does a free connection include?', 'videowhisper-video-for-tutor-lms' ) . '</summary><p>' . esc_html__( 'Get help with your site and find earlier support requests. Connecting does not unlock plugin features or buy a plan.', 'videowhisper-video-for-tutor-lms' ) . '</p><p>' . esc_html__( 'Where available, you can separately choose a free streaming trial or free relay hosting for managing multiple sites. Check the service limits and duration before signing up. Premium tools for AI-assisted WordPress management, optimization and security are separate products.', 'videowhisper-video-for-tutor-lms' ) . '</p></details>';
+			self::methods( $a, $d, self::updater() );
 		} else {
-			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The local markup builder escapes every dynamic field; identifiers/statuses are typed integers.
-			echo self::form( $a, 'refresh' ) . '<p><label><input type="checkbox" name="consent" value="1" ' . checked( ! empty( $d['consent'] ), true, false ) . '> ' . esc_html( $labels['consent'] ) . '</label></p><button class="button button-primary">' . esc_html( $labels['refresh'] ) . '</button></form>';
-			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The local markup builder escapes every dynamic field; identifiers/statuses are typed integers.
-			if ( empty( $d['updater_binding'] ) ) {
-				// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Native nonce and escaped HTML from form().
-				echo self::form( $a, 'verify' ) . '<p><button class="button">' . esc_html( $labels['verify'] ) . '</button></p></form>';
+			$tabs = array(
+				'support'   => __( 'Support', 'videowhisper-video-for-tutor-lms' ),
+				'account'   => __( 'Account', 'videowhisper-video-for-tutor-lms' ),
+				'bonus'     => __( 'Bonus', 'videowhisper-video-for-tutor-lms' ),
+				'downloads' => __( 'Downloads', 'videowhisper-video-for-tutor-lms' ),
+			);
+			$view = self::connect_query( 'connect_view' );
+			if ( ! isset( $tabs[ $view ] ) ) {
+				$view = 'support';
+			}
+			self::navigation( admin_url( self::CONNECT_PAGE ), 'connect_view', $view, __( 'VideoWhisper connection', 'videowhisper-video-for-tutor-lms' ), $tabs );
+			$status = $d['status'] ?? array();
+			if ( 'support' === $view ) {
+				self::render_support_panel( $a, $status );
+			} elseif ( 'account' === $view ) {
+				echo '<div class="vws-connect-card"><h3>' . esc_html__( 'Connected account', 'videowhisper-video-for-tutor-lms' ) . '</h3>';
+				self::identity( $d, self::updater() );
+				if ( ! empty( $status['site_account']['due_at'] ) && is_int( $status['site_account']['due_at'] ) && $status['site_account']['due_at'] > 0 && $status['site_account']['due_at'] <= 253402300799 ) {
+					/* translators: %s: localized date of the account deadline. */
+					echo '<p>' . esc_html( sprintf( __( 'Account deadline: %s', 'videowhisper-video-for-tutor-lms' ), wp_date( get_option( 'date_format' ), $status['site_account']['due_at'] ) ) ) . '</p>';
+				}
+				if ( $status ) {
+					// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- status_html() validates destinations and escapes values.
+					echo self::status_html( $a, $status );
+					echo '<p>' . esc_html( sprintf( $labels['checked'], wp_date( 'Y-m-d H:i', (int) ( $d['checked'] ?? 0 ) ) ) ) . '</p>';
+				}
+				// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped native form and nonce.
+				echo self::form( $a, 'refresh' ) . '<p><label><input type="checkbox" name="consent" value="1" required> ' . esc_html( $labels['consent'] ) . '</label></p><button class="button">' . esc_html( $labels['refresh'] ) . '</button></form>';
+				if ( empty( $d['updater_binding'] ) ) {
+					// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped native form and nonce.
+					echo self::form( $a, 'verify' ) . '<p><button class="button">' . esc_html( $labels['verify'] ) . '</button></p></form>';
+				}
+				echo '<hr><p>' . esc_html__( 'Disconnecting stops this plugin from using the connection. Other plugins and the provider account stay in place.', 'videowhisper-video-for-tutor-lms' ) . '</p>';
+				// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped native form and nonce.
+				echo self::form( $a, 'disconnect' ) . '<p><button class="button">' . esc_html( $labels['disconnect'] ) . '</button></p></form></div>';
+			} else {
+				echo '<div class="vws-connect-card">';
+				if ( 'downloads' === $view ) {
+					self::downloads( $status );
+				} else {
+					self::bonus( $a, $status );
+				}
+				echo '</div>';
 			}
 		}
-		if ( ! empty( $d['connection_token'] ) ) {
-			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The local markup builder escapes every dynamic field; identifiers/statuses are typed integers.
-			echo self::form( $a, 'disconnect' ) . '<p><button class="button">' . esc_html( $labels['disconnect'] ) . '</button></p></form>'; }
-		echo '<p>' . esc_html( $labels['benefit'] ) . '</p><p><a href="https://www.videowhisper.com/view.php?p=Privacy+Policy">' . esc_html( $labels['privacy'] ) . '</a> · <a href="https://www.videowhisper.com/view.php?p=Terms+of+Use">' . esc_html( $labels['terms'] ) . '</a></p></section>';
+		self::policy_links( self::PRODUCT );
+		echo '</section>';
+	}
+
+	/** Use a short label only. Email confirmation does not need a second copy of the contact address. */
+	private static function contact_hint( $email ): string {
+		if ( ! is_string( $email ) || ! is_email( $email ) ) {
+			return '';
+		}
+		list( $local, $domain ) = explode( '@', $email, 2 );
+		return substr( $local, 0, 1 ) . '•••@' . $domain;
+	}
+
+	/** Read only the identity currently attached to this site's verified Updater credential. */
+	private static function updater_labels( array $updater ): array {
+		$labels = array( 'contact' => '', 'account' => '' );
+		if ( ! $updater || ! is_callable( array( 'VW_Updater_Settings', 'get_options' ) ) ) {
+			return $labels;
+		}
+		$options = VW_Updater_Settings::get_options();
+		if ( ! is_array( $options ) ) {
+			return $labels;
+		}
+		if ( ! empty( $options['account_id'] ) && (int) $options['account_id'] !== (int) $updater['pro_account_id'] ) {
+			return $labels;
+		}
+		$labels['contact'] = self::contact_hint( $options['contact_email'] ?? '' );
+		if ( is_callable( array( 'VW_Updater_Entitlements', 'snapshot' ) ) ) {
+			$snapshot = VW_Updater_Entitlements::snapshot();
+			if ( isset( $snapshot['account_id'], $snapshot['account_name'] ) && (int) $snapshot['account_id'] === (int) $updater['pro_account_id'] && is_string( $snapshot['account_name'] ) ) {
+				$labels['account'] = sanitize_text_field( $snapshot['account_name'] );
+			}
+		}
+		if ( ! $labels['account'] && (int) ( $options['account_id'] ?? 0 ) === (int) $updater['pro_account_id'] && is_string( $options['account_name'] ?? null ) ) {
+			$labels['account'] = sanitize_text_field( $options['account_name'] );
+		}
+		return $labels;
+	}
+
+	private static function identity( array $data, array $updater ): void {
+		$linked = ! empty( $data['updater_binding'] );
+		$identity = $linked ? self::updater_labels( $updater ) : array();
+		$contact = $linked ? $identity['contact'] : ( $data['contact_hint'] ?? '' );
+		$account = $identity['account'] ?? '';
+		$site_plan = $data['status']['site_account']['name'] ?? '';
+		$org_plan = $data['status']['organization_plan'] ?? '';
+		echo '<dl class="vws-connect-detail">';
+		echo '<dt>' . esc_html__( 'Connection method', 'videowhisper-video-for-tutor-lms' ) . '</dt><dd>' . esc_html( $linked ? __( 'VideoWhisper Updater', 'videowhisper-video-for-tutor-lms' ) : __( 'Email', 'videowhisper-video-for-tutor-lms' ) ) . '</dd>';
+		echo '<dt>' . esc_html__( 'Contact', 'videowhisper-video-for-tutor-lms' ) . '</dt><dd>' . esc_html( is_string( $contact ) && $contact ? $contact : __( 'Contact details unavailable for this connection.', 'videowhisper-video-for-tutor-lms' ) ) . '</dd>';
+		echo '<dt>' . esc_html__( 'Website', 'videowhisper-video-for-tutor-lms' ) . '</dt><dd>' . esc_html( home_url( '/' ) ) . '</dd>';
+		echo '<dt>' . esc_html__( 'Website account', 'videowhisper-video-for-tutor-lms' ) . '</dt><dd>' . esc_html( $account ?: __( 'No account name supplied for this site.', 'videowhisper-video-for-tutor-lms' ) ) . '</dd>';
+		if ( is_string( $site_plan ) && $site_plan ) {
+			echo '<dt>' . esc_html__( 'Website plan', 'videowhisper-video-for-tutor-lms' ) . '</dt><dd>' . esc_html( $site_plan ) . '</dd>';
+		}
+		if ( is_string( $org_plan ) && $org_plan ) {
+			echo '<dt>' . esc_html__( 'Organization plan', 'videowhisper-video-for-tutor-lms' ) . '</dt><dd>' . esc_html( $org_plan ) . '</dd>';
+		}
+		echo '</dl>';
+	}
+
+	private static function methods( array $adapter, array $data, array $updater ): void {
+		$method = self::connect_query( 'connect_method' );
+		if ( ! in_array( $method, array( 'email', 'updater' ), true ) ) {
+			$method = $updater && empty( $data['pending_email'] ) && ! self::connect_query( 'contact' ) && ! self::saved_registration() ? 'updater' : 'email';
+		}
+		self::navigation( admin_url( self::CONNECT_PAGE ), 'connect_method', $method, __( 'Connection method', 'videowhisper-video-for-tutor-lms' ), array(
+			'email' => __( 'Email', 'videowhisper-video-for-tutor-lms' ),
+			'updater' => __( 'Updater', 'videowhisper-video-for-tutor-lms' ),
+		) );
+		if ( 'email' === $method ) {
+			self::connection_forms( $adapter, $data );
+			return;
+		}
+		echo '<div class="vws-connect-card">';
+		if ( $updater ) {
+			echo '<h3>' . esc_html__( 'Use the connected Updater account', 'videowhisper-video-for-tutor-lms' ) . '</h3>';
+			self::identity( array( 'updater_binding' => true ), $updater );
+			echo '<p>' . esc_html__( 'Use the account already verified for this site without another email code. This replaces any pending email request for this plugin.', 'videowhisper-video-for-tutor-lms' ) . '</p>';
+			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- form() escapes all fields and adds a nonce.
+			echo self::form( $adapter, 'use_updater' );
+			wp_nonce_field( self::PRODUCT . self::updater_binding( $updater ), 'updater_choice', false );
+			echo '<p><label><input type="checkbox" name="report_plugin" value="1" required> ' . esc_html__( 'I agree to share this website URL and plugin identity with VideoWhisper using the connected Updater account.', 'videowhisper-video-for-tutor-lms' ) . '</label></p>';
+			echo '<button class="button button-primary">' . esc_html__( 'Connect with Updater', 'videowhisper-video-for-tutor-lms' ) . '</button></form>';
+		} else {
+			echo '<h3>' . esc_html__( 'Set up VideoWhisper Updater', 'videowhisper-video-for-tutor-lms' ) . '</h3>';
+			echo '<p>' . esc_html__( 'You can connect by email without installing anything else. To reuse an account across plugins, download VideoWhisper Updater, install and activate it under Plugins, then open its Connect tab and verify this website. Return here to choose the account.', 'videowhisper-video-for-tutor-lms' ) . '</p>';
+			if ( class_exists( 'VW_Updater_Settings' ) ) {
+				echo '<a class="button" href="' . esc_url( admin_url( 'index.php?page=vw-updater&tab=connect' ) ) . '">' . esc_html__( 'Open Updater settings', 'videowhisper-video-for-tutor-lms' ) . '</a>';
+			} else {
+				echo '<a class="button" href="https://consult.videowhisper.com/downloads/">' . esc_html__( 'Get VideoWhisper Updater', 'videowhisper-video-for-tutor-lms' ) . '</a>';
+			}
+		}
+		echo '</div>';
 	}
 
 	/** Show the next step, retaining separate paths for returning and new contacts. */
 	private static function connection_forms( array $adapter, array $data ): void {
 		$labels = $adapter['labels'];
 		if ( ! empty( $data['pending_email'] ) ) {
-			echo '<h2>' . esc_html__( 'Check your email', 'videowhisper-video-for-tutor-lms' ) . '</h2><p>' . esc_html__( 'Enter the most recent code from VideoWhisper. Check your spam folder if it has not arrived. To request another code or use a different address, start again.', 'videowhisper-video-for-tutor-lms' ) . '</p>';
+			echo '<h2>' . esc_html__( 'Check your email', 'videowhisper-video-for-tutor-lms' ) . '</h2><p>' . esc_html__( 'Allow a minute or two for delivery. Check your spam or junk folder and use the latest code.', 'videowhisper-video-for-tutor-lms' ) . '</p>';
 			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- form() escapes dynamic values and creates a native nonce field.
 			echo self::form( $adapter, 'confirm' ) . '<p><label>' . esc_html( $labels['pin'] ) . ' <input name="pin" required autocomplete="one-time-code" maxlength="128"></label></p><button class="button button-primary">' . esc_html( $labels['confirm'] ) . '</button></form>';
+			self::resend_form( $data, $adapter );
 			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- form() escapes dynamic values and creates a native nonce field.
-			echo self::form( $adapter, 'restart' ) . '<p><button class="button-link">' . esc_html__( 'Start again', 'videowhisper-video-for-tutor-lms' ) . '</button></p></form>';
+			echo self::form( $adapter, 'restart' ) . '<p><button class="button-link">' . esc_html__( 'Start again or change email', 'videowhisper-video-for-tutor-lms' ) . '</button></p></form>';
 			return;
 		}
 
-		echo '<h2>' . esc_html__( 'Connect an existing VideoWhisper contact', 'videowhisper-video-for-tutor-lms' ) . '</h2>';
-		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Native nonce and escaped HTML from form().
-		echo self::form( $adapter, 'login' );
-		self::email_and_consent( $labels, 'login' );
-
-		$registration = self::saved_registration();
-		echo '<details' . ( $registration ? ' open' : '' ) . '><summary>' . esc_html__( 'Create a new VideoWhisper contact', 'videowhisper-video-for-tutor-lms' ) . '</summary>';
-		if ( $registration ) {
-			self::render_registration( $adapter, $registration );
+		$selected = 'new' === self::connect_query( 'contact' ) ? 'new' : 'existing';
+		self::contact_navigation( add_query_arg( 'connect_method', 'email', admin_url( self::CONNECT_PAGE ) ), $selected );
+		echo '<div class="vws-connect-card">';
+		if ( 'existing' === $selected ) {
+			echo '<h3>' . esc_html__( 'Existing VideoWhisper contact', 'videowhisper-video-for-tutor-lms' ) . '</h3>';
+			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The local shared form renderer escapes its dynamic attributes.
+			echo self::form( $adapter, 'login' );
+			self::contact_inputs( self::PRODUCT );
+			self::email_consent_button( $labels, 'login' );
+			echo '<h3>' . esc_html__( 'Already have a code?', 'videowhisper-video-for-tutor-lms' ) . '</h3>';
+			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The local shared form renderer escapes its dynamic attributes.
+			echo self::form( $adapter, 'code_login' );
+			self::contact_inputs( self::PRODUCT, false, true );
+			self::email_consent_button( $labels, 'code_login' );
+		} else {
+			$registration = self::saved_registration();
+			if ( $registration ) self::render_registration( $adapter, $registration );
+			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The local shared form renderer escapes its dynamic attributes.
+			echo self::form( $adapter, 'load_registration' );
+			echo '<p>' . esc_html__( 'Load the registration form from VideoWhisper CRM. This step sends only the product identifier.', 'videowhisper-video-for-tutor-lms' ) . '</p><button type="submit" class="button">' . esc_html( $registration ? __( 'Reload registration form', 'videowhisper-video-for-tutor-lms' ) : __( 'Load registration form', 'videowhisper-video-for-tutor-lms' ) ) . '</button></form>';
 		}
-		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Native nonce and escaped HTML from form().
-		echo self::form( $adapter, 'load_registration' );
-		echo '<p>' . esc_html__( 'Load the registration form from VideoWhisper CRM. This step sends only the product identifier.', 'videowhisper-video-for-tutor-lms' ) . '</p><button type="submit" class="button">' . esc_html( $registration ? __( 'Reload registration form', 'videowhisper-video-for-tutor-lms' ) : __( 'Load registration form', 'videowhisper-video-for-tutor-lms' ) ) . '</button></form></details>';
+		echo '</div>';
 	}
 
 	private static function email_and_consent( array $labels, string $operation ): void {
 		echo '<p><label>' . esc_html( $labels['email'] ) . ' <input name="email" type="email" autocomplete="email" required maxlength="200"></label></p>';
+		self::email_consent_button( $labels, $operation );
+	}
+
+	private static function email_consent_button( array $labels, string $operation ): void {
 		echo '<p><label><input type="checkbox" required name="consent" value="1"> ' . esc_html( $labels['consent'] ) . '</label></p><p><button class="button button-primary">' . esc_html( $labels[ $operation ] ) . '</button></p></form>';
 	}
 
@@ -567,13 +770,20 @@ final class CRM_Connection {
 		$name = 'registration_fields[' . $index . ']';
 		$required = $field['required'];
 		$type = $field['type'];
-		echo '<p><label>' . esc_html( $field['name'] ) . ' ';
-		if ( in_array( $type, array( 'select', 'multiselect' ), true ) ) {
-			$multiple = 'multiselect' === $type;
-			echo '<select name="' . esc_attr( $name . ( $multiple ? '[]' : '' ) ) . '"' . ( $multiple ? ' multiple' : '' ) . ( $required ? ' required' : '' ) . '>';
-			if ( ! $multiple ) {
-				echo '<option value="">' . esc_html__( 'Select an option', 'videowhisper-video-for-tutor-lms' ) . '</option>';
+		if ( 'multiselect' === $type ) {
+			echo '<fieldset class="vws-connect-choices"><legend>' . esc_html( $field['name'] ) . '</legend>';
+			foreach ( $field['options'] as $choice ) {
+				echo '<label><input type="checkbox" name="' . esc_attr( $name . '[]' ) . '" value="' . esc_attr( $choice ) . '"> ' . esc_html( $choice ) . '</label>';
 			}
+			if ( $required ) echo '<p class="description">' . esc_html__( 'Select at least one option.', 'videowhisper-video-for-tutor-lms' ) . '</p>';
+			if ( $field['instructions'] ) echo '<p class="description">' . esc_html( $field['instructions'] ) . '</p>';
+			echo '</fieldset>';
+			return;
+		}
+		echo '<p><label>' . esc_html( $field['name'] ) . ' ';
+		if ( 'select' === $type ) {
+			echo '<select name="' . esc_attr( $name ) . '"' . ( $required ? ' required' : '' ) . '>';
+			echo '<option value="">' . esc_html__( 'Select an option', 'videowhisper-video-for-tutor-lms' ) . '</option>';
 			foreach ( $field['options'] as $choice ) {
 				echo '<option value="' . esc_attr( $choice ) . '">' . esc_html( $choice ) . '</option>';
 			}
@@ -606,36 +816,30 @@ final class CRM_Connection {
 		return $offer['key'];
 	}
 
-	private static function connected_actions( array $adapter, array $data ): void {
-		$status = $data['status'] ?? array();
-		echo '<h2>' . esc_html__( 'Support and conversations', 'videowhisper-video-for-tutor-lms' ) . '</h2>';
+	private static function render_support_panel( array $adapter, array $status ): void {
+		echo '<div class="vws-connect-card"><h3>' . esc_html__( 'Support and conversations', 'videowhisper-video-for-tutor-lms' ) . '</h3>';
 		$links = array( 'conversations_url' => __( 'View previous conversations', 'videowhisper-video-for-tutor-lms' ) );
 		if ( true === ( $status['support_intake'] ?? false ) ) {
-			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Native nonce and escaped HTML from form().
+			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The local shared form renderer escapes its dynamic attributes.
 			echo self::form( $adapter, 'support' );
-			echo '<fieldset><legend>' . esc_html__( 'Details to share with support', 'videowhisper-video-for-tutor-lms' ) . '</legend><p>' . esc_html__( 'The request starts with this website’s URL and the originating plugin. Review your details on VideoWhisper before sending the request.', 'videowhisper-video-for-tutor-lms' ) . '</p>';
-			echo '<p><label><input type="checkbox" name="videowhisper_plugins" value="1" checked> ' . esc_html__( 'VideoWhisper plugins, versions and activation status', 'videowhisper-video-for-tutor-lms' ) . '</label></p>';
-			echo '<p><label><input type="checkbox" name="all_plugins" value="1"> ' . esc_html__( 'All installed WordPress plugins and the active theme, including versions and activation status', 'videowhisper-video-for-tutor-lms' ) . '</label></p></fieldset>';
-			echo '<p><button type="submit" class="button button-primary">' . esc_html__( 'Review support request on VideoWhisper', 'videowhisper-video-for-tutor-lms' ) . '</button></p></form>';
+			self::support_fields( self::PRODUCT, true );
 		} else {
 			$links = array( 'support_login_url' => __( 'Sign in and contact support', 'videowhisper-video-for-tutor-lms' ) ) + $links;
 		}
 		foreach ( $links as $key => $label ) {
 			$url = $status[ $key ] ?? '';
+			if ( 'support_login_url' === $key && ! $url ) {
+				$url = self::provider() . '/contact-login/';
+			}
 			$parts = is_string( $url ) ? wp_parse_url( $url ) : false;
 			if ( is_array( $parts ) && 'https' === ( $parts['scheme'] ?? '' ) && 'consult.videowhisper.com' === ( $parts['host'] ?? '' ) && ! isset( $parts['user'] ) && ! isset( $parts['pass'] ) && ! isset( $parts['port'] ) ) {
-				echo '<a class="button" href="' . esc_url( $url ) . '">' . esc_html( $label ) . '</a> ';
+				echo '<p><a class="button" href="' . esc_url( $url ) . '">' . esc_html( $label ) . '</a></p>';
 			}
 		}
-		$account = $status['site_account'] ?? null;
-		if ( is_array( $account ) && is_string( $account['name'] ?? null ) ) {
-			/* translators: %1$s: current website account plan. */
-			echo '<p>' . esc_html( sprintf( __( 'Website account plan: %1$s', 'videowhisper-video-for-tutor-lms' ), $account['name'] ) ) . '</p>';
-			if ( is_int( $account['due_at'] ?? null ) && $account['due_at'] > 0 && $account['due_at'] <= 253402300799 ) {
-				/* translators: %1$s: localized date of the account deadline. */
-				echo '<p>' . esc_html( sprintf( __( 'Account deadline: %1$s', 'videowhisper-video-for-tutor-lms' ), wp_date( get_option( 'date_format' ), $account['due_at'] ) ) ) . '</p>';
-			}
-		}
+		echo '</div>';
+	}
+
+	private static function downloads( array $status ): void {
 		$downloads = $status['downloads_login_url'] ?? '';
 		$target    = is_string( $downloads ) && strlen( $downloads ) <= 2048 ? wp_parse_url( $downloads ) : false;
 		if ( ! is_array( $target ) || 'https' !== ( $target['scheme'] ?? '' ) || 'consult.videowhisper.com' !== ( $target['host'] ?? '' ) || isset( $target['user'] ) || isset( $target['pass'] ) || isset( $target['port'] ) ) {
@@ -644,11 +848,14 @@ final class CRM_Connection {
 		echo '<h2>' . esc_html__( 'Downloads', 'videowhisper-video-for-tutor-lms' ) . '</h2>';
 		echo '<p>' . esc_html__( 'Sign in to VideoWhisper Downloads to review and download VideoWhisper Updater. Install and connect the Updater on this website to access Pro plugins included with your plan or trial.', 'videowhisper-video-for-tutor-lms' ) . '</p>';
 		echo '<p><a class="button" href="' . esc_url( $downloads ) . '">' . esc_html__( 'Open VideoWhisper Downloads', 'videowhisper-video-for-tutor-lms' ) . '</a></p>';
+	}
+
+	private static function bonus( array $adapter, array $status ): void {
 		$offer = $status['bonus_offer'] ?? null;
 		$key = self::bonus_key( $offer );
 		echo '<h2>' . esc_html__( 'Bonus Pro trial', 'videowhisper-video-for-tutor-lms' ) . '</h2>';
 		if ( ! $key ) {
-			echo '<p>' . esc_html__( 'An offer appears here when this product and website account qualify. Verify your website to check eligibility.', 'videowhisper-video-for-tutor-lms' ) . '</p>';
+			echo '<p>' . esc_html__( 'No bonus is available for this connection right now. Check the Account tab for site verification and plan status.', 'videowhisper-video-for-tutor-lms' ) . '</p>';
 			return;
 		}
 		/* translators: 1: bonus plan, 2: trial duration in days, 3: current or free registration plan. */
@@ -671,21 +878,103 @@ final class CRM_Connection {
 		echo '<input type="hidden" name="offer" value="' . esc_attr( $key ) . '"><p><label><input type="checkbox" name="approve_bonus" value="1" required> ' . esc_html__( 'I approve applying this bonus plan to the website account.', 'videowhisper-video-for-tutor-lms' ) . '</label></p><button type="submit" class="button button-primary">' . esc_html__( 'Activate bonus trial', 'videowhisper-video-for-tutor-lms' ) . '</button></form>';
 	}
 
+	/** Scope the short-lived retry to the consenting admin, site, product and pending request. */
+	private static function retry_key(): string {
+		return 'vw_code_videowhisper-video-for-tutor-lms_' . get_current_blog_id() . '_' . get_current_user_id();
+	}
+
+	private static function remember_request( string $operation, array $body, array &$pending ): void {
+		$pending['request_id'] = wp_generate_uuid4();
+		set_transient(
+			self::retry_key(),
+			array(
+				'id'     => $pending['request_id'],
+				'email'  => $body['email'],
+				'route'  => $operation,
+				'name'   => 'register' === $operation ? $body['name'] : '',
+				'last'   => time(),
+				'until'  => time() + 15 * MINUTE_IN_SECONDS,
+			),
+			15 * MINUTE_IN_SECONDS
+		);
+	}
+
+	private static function pending_request( array $pending ): array {
+		$retry = get_transient( self::retry_key() );
+		if ( empty( $pending['consent'] ) || empty( $pending['request_id'] ) || ! is_array( $retry ) ||
+			$pending['request_id'] !== ( $retry['id'] ?? '' ) || empty( $retry['email'] ) ||
+			$retry['email'] !== ( $pending['pending_email'] ?? '' ) || ! is_email( $retry['email'] ) ||
+			! in_array( $retry['route'] ?? '', array( 'register', 'login' ), true ) || ( $retry['until'] ?? 0 ) <= time() ) {
+			return array();
+		}
+		return $retry;
+	}
+
+	private static function resend_code( array $pending, array $input ): void {
+		$retry = self::pending_request( $pending );
+		if ( ! $retry || $retry['id'] !== ( $input['request_id'] ?? '' ) ) {
+			return;
+		}
+		if ( $retry['last'] + MINUTE_IN_SECONDS > time() ) {
+			$retry['result'] = 'wait';
+		} else {
+			$retry['last'] = time();
+			$retry['result'] = 'failed';
+			if ( ! set_transient( self::retry_key(), $retry, $retry['until'] - time() ) ) {
+				return;
+			}
+			$body = array( 'email' => $retry['email'] );
+			if ( 'register' === $retry['route'] ) {
+				$body['name'] = $retry['name'];
+			}
+			try {
+				self::require_contact_only_support( self::PRODUCT );
+				$body['client_site_url'] = home_url( '/' );
+				$body['client_plugin']   = self::PRODUCT;
+				$body['connection_only'] = 1;
+				self::request( 'remote/' . $retry['route'], $body );
+				$retry['result'] = 'sent';
+			} catch ( \Throwable $error ) {
+				// Leave the code form usable and never display provider errors containing contact details.
+				return;
+			}
+		}
+		set_transient( self::retry_key(), $retry, max( 1, $retry['until'] - time() ) );
+	}
+
+	private static function resend_form( array $pending, array $adapter = array() ): void {
+		$retry = self::pending_request( $pending );
+		if ( ! $retry ) {
+			echo '<p>' . esc_html__( 'To request a new email, start again with your address.', 'videowhisper-video-for-tutor-lms' ) . '</p>';
+			return;
+		}
+		$messages = array(
+			'wait'   => __( 'Please wait a full minute between requests, then try again.', 'videowhisper-video-for-tutor-lms' ),
+			'failed' => __( 'We could not confirm delivery. Check your inbox or try again in a minute.', 'videowhisper-video-for-tutor-lms' ),
+			'sent'   => __( 'Another email was requested. Use the code from the latest message.', 'videowhisper-video-for-tutor-lms' ),
+		);
+		if ( isset( $retry['result'] ) ) {
+			echo '<p role="status">' . esc_html( $messages[ $retry['result'] ] ) . '</p>';
+			unset( $retry['result'] );
+			set_transient( self::retry_key(), $retry, max( 1, $retry['until'] - time() ) );
+		}
+		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- form() escapes fields and adds a nonce.
+		echo self::form( $adapter, 'resend' );
+		echo '<input type="hidden" name="request_id" value="' . esc_attr( $retry['id'] ) . '">';
+		echo '<p><button class="button button-secondary" type="submit">' . esc_html__( 'Resend code', 'videowhisper-video-for-tutor-lms' ) . '</button> ' . esc_html__( 'Available once a minute for 15 minutes.', 'videowhisper-video-for-tutor-lms' ) . '</p></form>';
+	}
+
+
+
 	public static function post(): void {
-		if ( ! current_user_can( 'manage_options' ) || 'POST' !== self::request_method() ) {
-			wp_die( '', '', array( 'response' => 403 ) );
-		}
-		$input = wp_unslash( $_POST );
-		if ( self::PRODUCT !== ( $input['plugin'] ?? '' ) ) {
-			wp_die( '', '', array( 'response' => 400 ) );
-		}
-		check_admin_referer( 'vws_crm_client_' . self::PRODUCT );
+		$input = self::connect_post( 'vws_crm_client_' . self::PRODUCT );
+		if ( self::PRODUCT !== ( $input['plugin'] ?? '' ) ) wp_die( '', '', array( 'response' => 400 ) );
 
 		$data = self::data();
 		$updater = self::updater();
 		$binding = self::updater_binding( $updater );
 		if ( self::updater_changed( $data, $binding ) ) {
-			unset( $data['connection_token'], $data['status'], $data['pending_email'], $data['updater_binding'], $data['proof_key'], $data['proof_binding'] );
+			unset( $data['connection_token'], $data['contact_hint'], $data['status'], $data['pending_email'], $data['updater_binding'], $data['proof_key'], $data['proof_binding'] );
 		}
 		try {
 			self::handle_action( $input, $data, $updater, $binding );
@@ -696,7 +985,17 @@ final class CRM_Connection {
 			$data['error_reason'] = in_array( $reason, array( 'provider_version', 'registration_unavailable', 'registration_changed' ), true ) ? $reason : '';
 		}
 		update_option( self::OPTION, $data, false );
-		self::redirect_to_connect();
+		$operation = $input['operation'] ?? '';
+		$query = array();
+		if ( in_array( $operation, array( 'load_registration', 'register' ), true ) ) $query['contact'] = 'new';
+		if ( self::valid_token( $data['connection_token'] ?? '' ) ) {
+			$query['connect_view'] = in_array( $operation, array( 'support', 'bonus' ), true ) ? $operation : 'account';
+		} elseif ( 'use_updater' === $operation ) {
+			$query['connect_method'] = 'updater';
+		} elseif ( 'disconnect' !== $operation ) {
+			$query['connect_method'] = 'email';
+		}
+		self::redirect_to_connect( $query );
 	}
 
 	private static function handle_action( array $input, array &$data, array $updater, string $binding ): void {
@@ -704,7 +1003,13 @@ final class CRM_Connection {
 		$token = $data['connection_token'] ?? '';
 		$connected = self::valid_token( $token );
 
+		if ( 'resend' === $operation && ! $connected ) {
+			self::resend_code( $data, $input );
+			return;
+		}
 		if ( 'restart' === $operation && ! $connected ) {
+			delete_transient( self::retry_key() );
+			unset( $data['request_id'] );
 			unset( $data['pending_email'], $data['consent'], $data['status'] );
 			return;
 		}
@@ -747,7 +1052,7 @@ final class CRM_Connection {
 				if ( empty( $data['consent'] ) || true !== ( $data['status']['support_intake'] ?? false ) ) {
 					throw new RuntimeException( 'support_connection' );
 				}
-				self::redirect_to_support( $body + self::diagnostics( $input ) );
+				self::redirect_to_support( $body + array( 'main_app' => 1 ) + self::support_payload( $input, self::PRODUCT, true ) );
 				return;
 
 			case 'bonus':
@@ -808,20 +1113,24 @@ final class CRM_Connection {
 			self::request( 'remote/' . $operation, $body );
 			delete_transient( self::registration_key() );
 			$data['pending_email'] = $email;
+			self::remember_request( $operation, $body, $data );
 			$data['consent'] = time();
 			unset( $data['revocation_pending'] );
 			return;
 		}
 
-		if ( 'confirm' === $operation ) {
-			if ( empty( $data['consent'] ) || empty( $data['pending_email'] ) || ! is_string( $input['pin'] ?? null ) || strlen( $input['pin'] ) > 128 ) {
+		if ( in_array( $operation, array( 'confirm', 'code_login' ), true ) ) {
+			$email = 'confirm' === $operation ? ( $data['pending_email'] ?? '' ) : ( $input['email'] ?? '' );
+			$consent = 'confirm' === $operation ? ! empty( $data['consent'] ) : '1' === ( $input['consent'] ?? '' );
+			if ( ! $consent || ! is_string( $email ) || strlen( $email ) > 200 || ! is_email( $email ) ||
+				! is_string( $input['pin'] ?? null ) || '' === $input['pin'] || strlen( $input['pin'] ) > 128 ) {
 				throw new RuntimeException( 'confirmation' );
 			}
 			self::require_contact_only_support( self::PRODUCT );
 			$result = self::request(
 				'remote/confirm',
 				array(
-					'email'            => $data['pending_email'],
+					'email'            => sanitize_email( $email ),
 					'pin'              => $input['pin'],
 					'client_plugin'    => self::PRODUCT,
 					'client_site_url'  => home_url( '/' ),
@@ -830,6 +1139,7 @@ final class CRM_Connection {
 			);
 		} elseif ( 'use_updater' === $operation ) {
 			if ( '1' !== ( $input['report_plugin'] ?? '' ) || ! $updater ||
+				! is_string( $input['updater_choice'] ?? null ) || ! wp_verify_nonce( $input['updater_choice'], self::PRODUCT . $binding ) ||
 				true !== ( self::request( 'connection/capabilities', array() )['updater_connection'] ?? false ) ) {
 				throw new RuntimeException( 'updater_consent' );
 			}
@@ -855,9 +1165,14 @@ final class CRM_Connection {
 			throw new RuntimeException( 'scope' );
 		}
 
-		unset( $data['pending_email'], $data['status'], $data['proof_key'], $data['proof_binding'], $data['revocation_pending'], $data['attempted'] );
+		delete_transient( self::retry_key() );
+		unset( $data['request_id'], $data['pending_email'], $data['status'], $data['proof_key'], $data['proof_binding'], $data['revocation_pending'], $data['attempted'] );
 		if ( 'use_updater' === $operation ) {
+			unset( $data['contact_hint'] );
 			$data['updater_binding'] = $binding;
+		} else {
+			unset( $data['updater_binding'] );
+			$data['contact_hint'] = self::contact_hint( $email );
 		}
 		$data['consent'] = time();
 		$data['connection_token'] = $token;
@@ -905,18 +1220,10 @@ final class CRM_Connection {
 
 	private static function redirect_to_support( array $body ): void {
 		$result = self::request( 'connection/support', $body );
-		$url = self::inquiry_url( $result['inquiry_url'] ?? null );
-		nocache_headers();
-		header( 'Referrer-Policy: no-referrer' );
-		$provider_host = wp_parse_url( self::provider(), PHP_URL_HOST );
-		$allow_provider = static fn( $hosts ) => array_merge( $hosts, array( $provider_host ) );
-		add_filter( 'allowed_redirect_hosts', $allow_provider );
-		try {
-			wp_safe_redirect( $url, 303, self::PRODUCT_NAME );
-		} finally {
-			remove_filter( 'allowed_redirect_hosts', $allow_provider );
-		}
-		exit;
+		$url = isset( $result['review_url'] )
+			? self::modern_review_url( $result['review_url'] )
+			: self::inquiry_url( $result['inquiry_url'] ?? null );
+		self::redirect_review( $url );
 	}
 
 	private static function updater_changed( array $data, string $binding ): bool {

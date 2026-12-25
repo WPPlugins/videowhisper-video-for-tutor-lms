@@ -4,7 +4,7 @@ Tags: tutor lms, video recorder, screen recorder, elearning, media capture
 Requires at least: 6.9
 Requires PHP: 8.2
 Tested up to: 7.2
-Stable tag: 0.1.9
+Stable tag: 0.1.10
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -37,6 +37,13 @@ The plugin keeps Tutor LMS's original media controls available. It adds course, 
 Use a current browser over HTTPS. The WordPress upload limit applies. Open **Tutor LMS → VideoWhisper** to review capture settings, or follow the [step-by-step quick-start guide](https://github.com/videowhisper/Webcam-Microphone-Screen-Recorder/blob/main/docs/tutor-lms-quick-start.md).
 
 == Frequently Asked Questions ==
+
+= How do I use the optional Connect tab? =
+
+This plugin works without a VideoWhisper account. Choose Email or use an existing verified Updater connection with your approval. After connecting, open Support to review an inquiry, Account to check the linked site and disconnect, Bonus to review a separate offer if available, or Downloads for Updater instructions. Connecting does not start a subscription. Optional site inventory is shared only when selected.
+
+An email connection stores a masked contact label until disconnection. To request a code again, the original administrator can use Resend code once per minute for 15 minutes. The temporary retry record includes the address, registration name when needed and request type. The pending email remains until confirmation or restart. The connected Updater can supply its existing local contact and site account labels.
+
 
 = Does this plugin require a VideoWhisper account? =
 
@@ -80,6 +87,10 @@ Captured media is uploaded to the WordPress Media Library on the site where this
 VideoWhisper Video for Tutor LMS is an independent integration. Tutor LMS is a third-party product available from Tutor LMS. WordPress is a product of the WordPress Foundation. All third-party product names and trademarks are the property of their respective owners. Their use here is solely to identify compatible products; no affiliation, endorsement, or sponsorship is implied.
 
 == Changelog ==
+
+= 0.1.10 =
+* Choose Email or an already connected Updater. Find support, account details, optional bonuses and downloads in separate tabs. Disconnect this plugin independently.
+* Add a code resend option and remove the delayed connection reminder.
 
 = 0.1.9 =
 * Give Capture Video its own space in the course builder so the upload options and file requirements stay readable. Add a camera icon to the button.
