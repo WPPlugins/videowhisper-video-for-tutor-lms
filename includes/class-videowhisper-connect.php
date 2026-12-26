@@ -1,7 +1,7 @@
 <?php
 /**
  * Built-in VideoWhisper CRM contact and Bonus Pro workflow.
- * Generated from wordpress/tools/connect, revision 04604729a916.
+ * Generated from wordpress/tools/connect, revision 65659c13b31e.
  * Source tooling and update instructions are in tools/connect.
  *
  * @package VideoWhisper
@@ -70,7 +70,7 @@ trait ConnectCore {
             $query = array();
             wp_parse_str( wp_parse_url( $page, PHP_URL_QUERY ) ?? '', $query );
             if ( current_user_can( 'manage_options' ) && self::connect_query( 'page' ) === ( $query['page'] ?? '' ) ) {
-                wp_enqueue_style( $slug . '-connect', plugins_url( $file, __FILE__ ), array(), '04604729a916' );
+                wp_enqueue_style( $slug . '-connect', plugins_url( $file, __FILE__ ), array(), '65659c13b31e' );
             }
         } );
     }
@@ -87,16 +87,37 @@ trait ConnectCore {
         echo '</nav>';
     }
 
-    private static function workflow_tabs( string $base, bool $support ): void {
-        self::navigation( $base, 'connect_view', $support ? 'support' : '', __( 'VideoWhisper connection', 'videowhisper-video-for-tutor-lms' ), array(
-            '' => __( 'Account', 'videowhisper-video-for-tutor-lms' ), 'support' => __( 'Support', 'videowhisper-video-for-tutor-lms' ),
-        ) );
+    /** Use a short label only. Email confirmation does not need a second copy of the contact address. */
+    private static function contact_hint( $email ): string {
+        if ( ! is_string( $email ) || ! is_email( $email ) ) {
+            return '';
+        }
+        list( $local, $domain ) = explode( '@', $email, 2 );
+        return substr( $local, 0, 1 ) . '•••@' . $domain;
     }
 
-    private static function contact_navigation( string $base, string $selected ): void {
-        self::navigation( $base, 'contact', $selected, __( 'Contact options', 'videowhisper-video-for-tutor-lms' ), array(
-            'existing' => __( 'Existing contact', 'videowhisper-video-for-tutor-lms' ), 'new' => __( 'New contact', 'videowhisper-video-for-tutor-lms' ),
+    private static function email_navigation( string $base ): string {
+        $choice = self::connect_query( 'contact' );
+        if ( ! in_array( $choice, array( 'new', 'existing' ), true ) ) {
+            $choice = 'email' === self::connect_query( 'connect_method' ) ? 'existing' : 'new';
+        }
+        self::navigation( add_query_arg( 'connect_method', 'email', $base ), 'contact', $choice, __( 'Contact options', 'videowhisper-video-for-tutor-lms' ), array(
+            'new' => __( 'New contact', 'videowhisper-video-for-tutor-lms' ), 'existing' => __( 'Existing contact', 'videowhisper-video-for-tutor-lms' ),
         ) );
+        return $choice;
+    }
+
+    private static function code_navigation( string $base ): string {
+        $choice = 'code' === self::connect_query( 'email_action' ) ? 'code' : 'request';
+        self::navigation( add_query_arg( array( 'connect_method' => 'email', 'contact' => 'existing' ), $base ), 'email_action', $choice, __( 'Email verification', 'videowhisper-video-for-tutor-lms' ), array(
+            'request' => __( 'Get Email Code', 'videowhisper-video-for-tutor-lms' ), 'code' => __( 'Already Have a Code', 'videowhisper-video-for-tutor-lms' ),
+        ) );
+        return 'code' === $choice ? 'code_login' : 'login';
+    }
+
+    private static function existing_link( string $base ): void {
+        echo '<p>' . esc_html__( 'Already contacted VideoWhisper about a project or created an account? Use the same email address to find your services.', 'videowhisper-video-for-tutor-lms' ) . '</p>';
+        echo '<a class="button" href="' . esc_url( add_query_arg( 'connect_method', 'email', $base ) ) . '">' . esc_html__( 'Use existing contact', 'videowhisper-video-for-tutor-lms' ) . '</a>';
     }
 
     private static function contact_inputs( string $slug, bool $name = false, bool $code = false ): void {
@@ -576,15 +597,6 @@ final class CRM_Connection {
 		echo '</section>';
 	}
 
-	/** Use a short label only. Email confirmation does not need a second copy of the contact address. */
-	private static function contact_hint( $email ): string {
-		if ( ! is_string( $email ) || ! is_email( $email ) ) {
-			return '';
-		}
-		list( $local, $domain ) = explode( '@', $email, 2 );
-		return substr( $local, 0, 1 ) . '•••@' . $domain;
-	}
-
 	/** Read only the identity currently attached to this site's verified Updater credential. */
 	private static function updater_labels( array $updater ): array {
 		$labels = array( 'contact' => '', 'account' => '' );
@@ -680,26 +692,26 @@ final class CRM_Connection {
 			return;
 		}
 
-		$selected = 'new' === self::connect_query( 'contact' ) ? 'new' : 'existing';
-		self::contact_navigation( add_query_arg( 'connect_method', 'email', admin_url( self::CONNECT_PAGE ) ), $selected );
+		$base = admin_url( self::CONNECT_PAGE );
+		$selected = self::email_navigation( $base );
 		echo '<div class="vws-connect-card">';
 		if ( 'existing' === $selected ) {
-			echo '<h3>' . esc_html__( 'Existing VideoWhisper contact', 'videowhisper-video-for-tutor-lms' ) . '</h3>';
-			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The local shared form renderer escapes its dynamic attributes.
-			echo self::form( $adapter, 'login' );
-			self::contact_inputs( self::PRODUCT );
-			self::email_consent_button( $labels, 'login' );
-			echo '<h3>' . esc_html__( 'Already have a code?', 'videowhisper-video-for-tutor-lms' ) . '</h3>';
-			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The local shared form renderer escapes its dynamic attributes.
-			echo self::form( $adapter, 'code_login' );
-			self::contact_inputs( self::PRODUCT, false, true );
-			self::email_consent_button( $labels, 'code_login' );
+			$operation = self::code_navigation( $base );
+			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- form() escapes all fields and adds a nonce.
+			echo self::form( $adapter, $operation );
+			self::contact_inputs( self::PRODUCT, false, 'code_login' === $operation );
+			self::email_consent_button( $labels, $operation );
 		} else {
 			$registration = self::saved_registration();
-			if ( $registration ) self::render_registration( $adapter, $registration );
+			if ( $registration ) {
+				self::render_registration( $adapter, $registration );
+				echo '<details><summary>' . esc_html__( 'Refresh registration questions', 'videowhisper-video-for-tutor-lms' ) . '</summary>';
+			}
 			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The local shared form renderer escapes its dynamic attributes.
 			echo self::form( $adapter, 'load_registration' );
 			echo '<p>' . esc_html__( 'Load the registration form from VideoWhisper CRM. This step sends only the product identifier.', 'videowhisper-video-for-tutor-lms' ) . '</p><button type="submit" class="button">' . esc_html( $registration ? __( 'Reload registration form', 'videowhisper-video-for-tutor-lms' ) : __( 'Load registration form', 'videowhisper-video-for-tutor-lms' ) ) . '</button></form>';
+			if ( $registration ) echo '</details>';
+			self::existing_link( $base );
 		}
 		echo '</div>';
 	}
@@ -987,7 +999,8 @@ final class CRM_Connection {
 		update_option( self::OPTION, $data, false );
 		$operation = $input['operation'] ?? '';
 		$query = array();
-		if ( in_array( $operation, array( 'load_registration', 'register' ), true ) ) $query['contact'] = 'new';
+		if ( in_array( $operation, array( 'load_registration', 'register', 'restart' ), true ) ) $query['contact'] = 'new';
+		if ( 'code_login' === $operation ) $query['email_action'] = 'code';
 		if ( self::valid_token( $data['connection_token'] ?? '' ) ) {
 			$query['connect_view'] = in_array( $operation, array( 'support', 'bonus' ), true ) ? $operation : 'account';
 		} elseif ( 'use_updater' === $operation ) {
