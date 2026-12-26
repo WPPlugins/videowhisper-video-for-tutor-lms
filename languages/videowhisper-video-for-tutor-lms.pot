@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: VideoWhisper Video for Tutor LMS 0.1.11\n"
+"Project-Id-Version: VideoWhisper Video for Tutor LMS 0.1.12\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/videowhisper-video-for-tutor-lms\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-26T08:35:33+00:00\n"
+"POT-Creation-Date: 2026-12-26T11:37:07+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: videowhisper-video-for-tutor-lms\n"
@@ -688,70 +688,80 @@ msgstr ""
 msgid "Open VideoWhisper Downloads"
 msgstr ""
 
-#: includes/class-videowhisper-connect.php:868
+#: includes/class-videowhisper-connect.php:897
 msgid "Bonus Pro trial"
 msgstr ""
 
-#: includes/class-videowhisper-connect.php:870
+#: includes/class-videowhisper-connect.php:899
 msgid "No bonus is available for this connection right now. Check the Account tab for site verification and plan status."
 msgstr ""
 
 #. translators: 1: bonus plan, 2: trial duration in days, 3: current or free registration plan.
-#: includes/class-videowhisper-connect.php:874
+#: includes/class-videowhisper-connect.php:903
 #, php-format
 msgid "%1$s offers %2$d days of Pro access for this website. The base account plan is %3$s."
 msgstr ""
 
-#: includes/class-videowhisper-connect.php:876
+#. translators: 1: bonus plan, 2: trial duration in days.
+#: includes/class-videowhisper-connect.php:906
+#, php-format
+msgid "%1$s offers %2$d days of Pro access for one eligible account on this website."
+msgstr ""
+
+#: includes/class-videowhisper-connect.php:911
 msgid "The bonus is free and does not convert to a paid subscription."
 msgstr ""
 
 #. translators: %1$s: list of plugin names.
-#: includes/class-videowhisper-connect.php:881
+#: includes/class-videowhisper-connect.php:916
 #, php-format
 msgid "Included downloads: %1$s"
 msgstr ""
 
-#: includes/class-videowhisper-connect.php:885
+#: includes/class-videowhisper-connect.php:920
 msgid "Accepting this offer will create a new free account for this website."
 msgstr ""
 
-#: includes/class-videowhisper-connect.php:887
+#: includes/class-videowhisper-connect.php:922
 msgid "At the end of the bonus, the account returns to its base plan and any remaining base trial time resumes."
 msgstr ""
 
-#: includes/class-videowhisper-connect.php:887
+#: includes/class-videowhisper-connect.php:922
 msgid "At the end of the bonus, the account pauses."
 msgstr ""
 
-#: includes/class-videowhisper-connect.php:890
+#: includes/class-videowhisper-connect.php:926
+msgid "Choose the account to upgrade"
+msgstr ""
+
+#: includes/class-videowhisper-connect.php:934
 msgid "I approve applying this bonus plan to the website account."
 msgstr ""
 
-#: includes/class-videowhisper-connect.php:890
+#: includes/class-videowhisper-connect.php:934
 msgid "Activate bonus trial"
 msgstr ""
 
-#: includes/class-videowhisper-connect.php:960
+#: includes/class-videowhisper-connect.php:1004
 msgid "To request a new email, start again with your address."
 msgstr ""
 
-#: includes/class-videowhisper-connect.php:964
+#: includes/class-videowhisper-connect.php:1008
 msgid "Please wait a full minute between requests, then try again."
 msgstr ""
 
-#: includes/class-videowhisper-connect.php:965
+#: includes/class-videowhisper-connect.php:1009
 msgid "We could not confirm delivery. Check your inbox or try again in a minute."
 msgstr ""
 
-#: includes/class-videowhisper-connect.php:966
+#: includes/class-videowhisper-connect.php:1010
 msgid "Another email was requested. Use the code from the latest message."
 msgstr ""
 
-#: includes/class-videowhisper-connect.php:976
+#: includes/class-videowhisper-connect.php:1020
 msgid "Resend code"
 msgstr ""
 
-#: includes/class-videowhisper-connect.php:976
+#: includes/class-videowhisper-connect.php:1020
 msgid "Available once a minute for 15 minutes."
 msgstr ""

@@ -1,7 +1,7 @@
 <?php
 /**
  * Built-in VideoWhisper CRM contact and Bonus Pro workflow.
- * Generated from wordpress/tools/connect, revision 65659c13b31e.
+ * Generated from wordpress/tools/connect, revision 83bcff55ca7c.
  * Source tooling and update instructions are in tools/connect.
  *
  * @package VideoWhisper
@@ -70,7 +70,7 @@ trait ConnectCore {
             $query = array();
             wp_parse_str( wp_parse_url( $page, PHP_URL_QUERY ) ?? '', $query );
             if ( current_user_can( 'manage_options' ) && self::connect_query( 'page' ) === ( $query['page'] ?? '' ) ) {
-                wp_enqueue_style( $slug . '-connect', plugins_url( $file, __FILE__ ), array(), '65659c13b31e' );
+                wp_enqueue_style( $slug . '-connect', plugins_url( $file, __FILE__ ), array(), '83bcff55ca7c' );
             }
         } );
     }
@@ -862,16 +862,51 @@ final class CRM_Connection {
 		echo '<p><a class="button" href="' . esc_url( $downloads ) . '">' . esc_html__( 'Open VideoWhisper Downloads', 'videowhisper-video-for-tutor-lms' ) . '</a></p>';
 	}
 
+	/** Accept the legacy single offer or a bounded set with common terms. */
+	private static function bonus_choices( $value ): array {
+		if ( ! isset( $value['choices'] ) ) {
+			$key = self::bonus_key( $value );
+			return $key ? array( $key => $value ) : array();
+		}
+		if ( ! is_array( $value['choices'] ) || count( $value['choices'] ) > 32 ) {
+			return array();
+		}
+		$result = array();
+		$accounts = array();
+		$terms = null;
+		foreach ( $value['choices'] as $choice ) {
+			$key = self::bonus_key( $choice );
+			if ( ! $key || isset( $result[ $key ] ) || $choice['account'] < 1 || isset( $accounts[ $choice['account'] ] ) || ! is_string( $choice['account_name'] ?? null ) || '' === trim( $choice['account_name'] ) ) {
+				return array();
+			}
+			$current = array( $choice['name'], $choice['days'], $choice['returns_to_free'] ?? null, $choice['included_downloads'] ?? array() );
+			if ( null !== $terms && $current !== $terms ) {
+				return array();
+			}
+			$terms = $current;
+			$result[ $key ] = $choice;
+			$accounts[ $choice['account'] ] = true;
+		}
+		return $result;
+	}
+
 	private static function bonus( array $adapter, array $status ): void {
-		$offer = $status['bonus_offer'] ?? null;
-		$key = self::bonus_key( $offer );
+		$choices = self::bonus_choices( $status['bonus_offer'] ?? null );
+		$offer = reset( $choices );
+		$multiple = isset( $status['bonus_offer']['choices'] );
 		echo '<h2>' . esc_html__( 'Bonus Pro trial', 'videowhisper-video-for-tutor-lms' ) . '</h2>';
-		if ( ! $key ) {
+		if ( ! $offer ) {
 			echo '<p>' . esc_html__( 'No bonus is available for this connection right now. Check the Account tab for site verification and plan status.', 'videowhisper-video-for-tutor-lms' ) . '</p>';
 			return;
 		}
 		/* translators: 1: bonus plan, 2: trial duration in days, 3: current or free registration plan. */
 		$review = sprintf( __( '%1$s offers %2$d days of Pro access for this website. The base account plan is %3$s.', 'videowhisper-video-for-tutor-lms' ), $offer['name'], $offer['days'], $offer['base_name'] );
+		if ( $multiple ) {
+			/* translators: 1: bonus plan, 2: trial duration in days. */
+			$review = sprintf( __( '%1$s offers %2$d days of Pro access for one eligible account on this website.', 'videowhisper-video-for-tutor-lms' ), $offer['name'], $offer['days'] );
+		} elseif ( is_string( $offer['account_name'] ?? null ) && '' !== $offer['account_name'] ) {
+			echo '<p><strong>' . esc_html( $offer['account_name'] ) . '</strong></p>';
+		}
 		echo '<p>' . esc_html( $review ) . '</p>';
 		echo '<p>' . esc_html__( 'The bonus is free and does not convert to a paid subscription.', 'videowhisper-video-for-tutor-lms' ) . '</p>';
 		if ( is_array( $offer['included_downloads'] ?? null ) ) {
@@ -887,7 +922,16 @@ final class CRM_Connection {
 		echo '<p>' . esc_html( ! empty( $offer['returns_to_free'] ) ? __( 'At the end of the bonus, the account returns to its base plan and any remaining base trial time resumes.', 'videowhisper-video-for-tutor-lms' ) : __( 'At the end of the bonus, the account pauses.', 'videowhisper-video-for-tutor-lms' ) ) . '</p>';
 		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The form builder escapes all attributes and generates a native nonce.
 		echo self::form( $adapter, 'bonus' );
-		echo '<input type="hidden" name="offer" value="' . esc_attr( $key ) . '"><p><label><input type="checkbox" name="approve_bonus" value="1" required> ' . esc_html__( 'I approve applying this bonus plan to the website account.', 'videowhisper-video-for-tutor-lms' ) . '</label></p><button type="submit" class="button button-primary">' . esc_html__( 'Activate bonus trial', 'videowhisper-video-for-tutor-lms' ) . '</button></form>';
+		if ( $multiple ) {
+			echo '<fieldset><legend><strong>' . esc_html__( 'Choose the account to upgrade', 'videowhisper-video-for-tutor-lms' ) . '</strong></legend>';
+			foreach ( $choices as $key => $choice ) {
+				echo '<p><label><input required type="radio" name="offer" value="' . esc_attr( $key ) . '"> ' . esc_html( $choice['account_name'] ) . ' (' . esc_html( $choice['base_name'] ) . ')</label></p>';
+			}
+			echo '</fieldset>';
+		} else {
+			echo '<input type="hidden" name="offer" value="' . esc_attr( $offer['key'] ) . '">';
+		}
+		echo '<p><label><input type="checkbox" name="approve_bonus" value="1" required> ' . esc_html__( 'I approve applying this bonus plan to the website account.', 'videowhisper-video-for-tutor-lms' ) . '</label></p><button type="submit" class="button button-primary">' . esc_html__( 'Activate bonus trial', 'videowhisper-video-for-tutor-lms' ) . '</button></form>';
 	}
 
 	/** Scope the short-lived retry to the consenting admin, site, product and pending request. */
@@ -1069,7 +1113,8 @@ final class CRM_Connection {
 				return;
 
 			case 'bonus':
-				$key = self::bonus_key( $data['status']['bonus_offer'] ?? null );
+				$choices = self::bonus_choices( $data['status']['bonus_offer'] ?? null );
+				$key = is_string( $input['offer'] ?? null ) ? ( $choices[ $input['offer'] ]['key'] ?? '' ) : '';
 				if ( ! $key || empty( $data['consent'] ) || '1' !== ( $input['approve_bonus'] ?? '' ) ||
 					! is_string( $input['offer'] ?? null ) || ! hash_equals( $key, $input['offer'] ) ) {
 					throw new RuntimeException( 'approval' );
